@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# This script runs project maintenance and QA tasks inside the Docker container.
+# Usage:
+#  - Host:      ./bin/run
+#  - Container: ./bin/run --in-container
+
+run_inside_container() {
+  echo "[run] Inside container: updating dependencies and running checks..."
+
+  # Be explicit about working directory
+  cd /app || cd "$(pwd)"
+
+  # Update Composer dependencies
+  echo "[run] composer update"
+  # Retry update to mitigate transient network issues; fallback to install if update fails.
+  set +e
+  ATTEMPTS=0
+  until composer update --no-interaction --no-progress; do
+    EXIT_CODE=$?
+    ATTEMPTS=$((ATTEMPTS + 1))
+    if [ $ATTEMPTS -ge 3 ]; then
+      echo "[run] composer update failed after $ATTEMPTS attempts (exit $EXIT_CODE). Trying 'composer install' from lock file..."
+      composer install --no-interaction --no-progress
+      EXIT_CODE=$?
+      if [ $EXIT_CODE -ne 0 ]; then
+        echo "[run] composer install also failed (exit $EXIT_CODE). Aborting."
+        exit $EXIT_CODE
+      fi
+      break
+    fi
+    echo "[run] composer update failed (exit $EXIT_CODE). Retrying in 5s ($ATTEMPTS/3)..."
+    sleep 5
+  done
+  set -e
+
+  # Code style fix
+  echo "[run] php-cs-fixer (fix)"
+  ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php --ansi
+
+  # Static analysis
+  echo "[run] phpstan analyse"
+  ./vendor/bin/phpstan analyse -c phpstan.neon.dist
+
+  # Deptrac layers/dependencies check
+  echo "[run] deptrac"
+  ./vendor/bin/deptrac --config-file=deptrac.yaml
+
+  # PHPUnit tests
+  echo "[run] phpunit"
+  ./vendor/bin/phpunit
+
+  echo "[run] Done."
+}
+
+# Detect if we're inside a container
+IN_CONTAINER_FLAG="${1:-}"
+if [[ "${IN_CONTAINER_FLAG}" == "--in-container" ]] || [[ -f "/.dockerenv" ]]; then
+  run_inside_container
+  exit 0
+fi
+
+# Running on host: delegate to Docker Compose
+if command -v docker >/dev/null 2>&1; then
+  echo "[run] Building Docker image (if needed)..."
+  docker compose build
+  echo "[run] Starting container to run tasks..."
+  # Use bash in the container because it's available in the Dockerfile
+  docker compose run --rm app bash -lc "chmod +x bin/run 2>/dev/null || true; bin/run --in-container"
+  exit $?
+else
+  echo "[run] ERROR: Docker is not available on this host. Please install Docker and Docker Compose."
+  exit 1
+fi

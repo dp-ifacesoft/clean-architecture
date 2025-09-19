@@ -1,0 +1,30 @@
+deptrac:
+  paths:
+    - ./src
+  layers:
+    - name: Domain
+      collectors:
+        - type: classNameRegex
+          value: '/^App\\\\Domain\\\\/'
+    - name: Application
+      collectors:
+        - type: classNameRegex
+          value: '/^App\\\\Application\\\\/'
+    - name: Infrastructure
+      collectors:
+        - type: classNameRegex
+          value: '/^App\\\\Infrastructure\\\\/'
+    - name: Presentation
+      collectors:
+        - type: classNameRegex
+          value: '/^App\\\\Presentation\\\\/'
+  ruleset:
+    Domain: []
+    Application:
+      - Domain
+    Infrastructure:
+      - Application
+      - Domain
+    Presentation:
+      - Application
+  skip_violations: { }
