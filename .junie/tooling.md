@@ -1,6 +1,6 @@
-Ты должен запускать обновление проекта и проверку каждый раз командой docker compose run ca-app bash bin/run):
+Ты должен запускать обновление проекта и проверку каждый раз командой "docker compose run ca-app bash bin/run"
 
-# Подкоманды для проверки
+# Операции обновления для проверки кодовой базы
 - composer update
 - php-cs-fixer
 - phpstan

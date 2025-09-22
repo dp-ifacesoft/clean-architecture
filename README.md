@@ -8,7 +8,7 @@
 - Nginx 1.29
 - Postgres 17
 - Redis 8
-- Presentation-слой планируется на Symfony 7.4 (в этом демо пока не реализован)
+- Presentation-слой планируется на Symfony 7.4 (пока не реализован)
 
 Быстрый старт
 - Требования: Docker, Docker Compose
