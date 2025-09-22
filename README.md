@@ -3,6 +3,19 @@
 Цель
 - Показать подход к проектированию согласно Clean Architecture (Роберт Мартин) и DDD (Крис Эванс) на примере системы учета времени.
 
+Стек и версии
+- PHP-FPM 8 (образ контейнера собирается из Dockerfile, локально требуется PHP >= 8.4)
+- Nginx 1.29
+- Postgres 17
+- Redis 8
+- Presentation-слой планируется на Symfony 7.4 (в этом демо пока не реализован)
+
+Быстрый старт
+- Требования: Docker, Docker Compose
+- Запуск всех проверок в контейнере: docker compose run --rm ca-app bash bin/run
+- Доступные подкоманды: install, update, cs:check, cs:fix, stan, deptrac, phpunit (см. bin/run или раздел «Инструменты разработки»)
+- Пример: docker compose run --rm ca-app bash bin/run cs:check
+
 Структура слоев (src)
 - Domain — доменная модель, агрегаты, value-объекты, интерфейсы репозиториев. Не зависит от других слоев.
 - Application — сценарии использования (use-cases), оркестрация доменных объектов. Зависит только от Domain.
@@ -30,41 +43,50 @@
   - Entities: Task, WorkLog
   - Interfaces: TaskRepositoryInterface, WorkLogRepositoryInterface
 
-Доменные сущности:
-- Клиент, 
-- Проект (клиента), 
-- CR (проекта), 
-- Исполнитель, 
-- Роль (в конкретном CR), 
-- Ставка (за роль исполнителя в CR за определенный период), 
-- Задача (исполнителю назначается роль в CR), 
-- Запись (Это данные по проделанной работе по задаче - время затраченное за период времени (на конкретную дату)).
+Доменные сущности
+- Клиент
+- Проект (клиента)
+- CR (проекта)
+- Исполнитель
+- Роль (в конкретном CR)
+- Ставка (за роль исполнителя в CR за определенный период)
+- Задача (исполнителю назначается роль в CR)
+- Запись (данные о проделанной работе по задаче: затраченное время за период/дату)
 
-
-Дальшие шаги (возможные)
-- Реализовать Application use-cases (создание клиента/проекта/CR, назначение роли и ставки, создание задачи, создание записи о времени).
-- Добавить реализации репозиториев в Infrastructure (например, InMemory и/или PDO/ORM варианты).
-- Сформировать адаптеры для Presentation (HTTP контроллеры/CLI команды) и простые сценарии запуска.
+Навигация по документации
+- Гайдлайны проекта: ./.junie/conventions.md
+- Инструменты и проверки: ./.junie/tooling.md
+- PHP-правила: ./.junie/php.md
+- О слоях:
+  - src/Domain/README.md — доменная модель и принципы
+  - src/Application/README.md — use-cases и DTO
+  - src/Infrastructure/README.md — интеграции и хранилища
+  - src/Presentation/README.md — интерфейсы и валидация
 
 Инструменты разработки
-- PHPUnit: модульные тесты для доменных сущностей (tests/*), конфиг phpunit.xml.dist
-- PHPStan: статический анализ, конфиг phpstan.neon.dist
-- PHP-CS-Fixer: стиль кода согласно PSR-12 и др (.php-cs-fixer.dist.php)
-- Deptrac: контроль зависимостей между слоями Clean Architecture (deptrac.yaml)
+- Единая команда (в контейнере): docker compose run --rm ca-app bash bin/run
+  - Последовательно выполнит: composer install (если нужно), composer update, php-cs-fixer (dry-run), phpstan, deptrac, phpunit
+- PHPUnit: ./vendor/bin/phpunit (или composer test)
+- PHPStan: ./vendor/bin/phpstan analyse -c phpstan.neon.dist (или composer stan)
+- PHP-CS-Fixer: ./vendor/bin/php-cs-fixer fix --dry-run --diff --config=.php-cs-fixer.dist.php (или composer cs:check)
+- Deptrac: ./vendor/bin/deptrac --config-file=deptrac.yaml (или composer deptrac)
 
-Docker
-- Требования: Docker, Docker Compose
-- Сборка контейнера: docker compose build
-- Установка зависимостей (в контейнере): docker compose run ca-app composer install
-- Запуск тестов: docker compose run ca-app ./vendor/bin/phpunit
-- Запуск статического анализа: docker compose run ca-app ./vendor/bin/phpstan analyse -c phpstan.neon.dist
-- Проверка стиля кода: docker compose run ca-app ./vendor/bin/php-cs-fixer fix --dry-run --diff --config=.php-cs-fixer.dist.php
-- Автоисправление стиля: docker compose run ca-app ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php
-- Проверка слоев Deptrac: docker compose run ca-app ./vendor/bin/deptrac --config-file=deptrac.yaml
+Docker (детали)
+- Сборка контейнеров: docker compose build
+- Приложение (ca-app) собирается из Dockerfile и запускает composer install при старте
+- Nginx (ca-nginx) проксирует /app/public (порт 8080), на данный момент HTTP-слой не реализован
+- Postgres (ca-postgres) и Redis (ca-redis) поднимаются, но хранилища пока не используются демо-кодом
 
-Composer-скрипты (локально или в контейнере)
-- Тесты: composer test
-- Статический анализ: composer stan
-- Фиксация стиля: composer cs:fix
-- Проверка стиля: composer cs:check
-- Проверка зависимостей слоев: composer deptrac
+План развития (возможные шаги)
+- Реализовать Application use-cases (создание клиента/проекта/CR, назначение роли и ставки, создание задачи, создание записи о времени)
+- Добавить реализации репозиториев в Infrastructure (InMemory и/или PDO/ORM)
+- Сформировать адаптеры для Presentation (HTTP контроллеры/CLI команды) и простые сценарии запуска
+
+Стандарты качества
+- PSR-12 и сопутствующие правила форматирования (php-cs-fixer)
+- Статический анализ уровня 9 (PHPStan), правила Symfony подключены
+- Контроль зависимостей слоёв через Deptrac (deptrac.yaml)
+
+Требования к окружению (локально)
+- PHP >= 8.4, Composer — если хотите запускать без Docker
+- Рекомендуется использовать Docker для повторяемости окружения

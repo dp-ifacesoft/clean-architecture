@@ -2,12 +2,12 @@ includes:
     - vendor/phpstan/phpstan-symfony/extension.neon
     - vendor/phpstan/phpstan-symfony/rules.neon
 parameters:
-    level: 6
+    level: 9
     paths:
         - config/
         - src/
         - tests/
-    tmpDir: ./var/.phpstan-cache
+    tmpDir: ./var/cache/.phpstan-cache
     treatPhpDocTypesAsCertain: false
     excludePaths:
         - vendor

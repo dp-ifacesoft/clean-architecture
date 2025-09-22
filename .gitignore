@@ -1,6 +1,8 @@
 /vendor/
+/var/
 /.phpstan-cache/
 /.phpunit.cache/
 /.idea/
 /.deptrac.cache
 /.php-cs-fixer.cache
+/.junie/guidelines.md:Zone.Identifier
