@@ -1,12 +1,17 @@
-FROM php:8.4-cli-alpine AS php-base
+FROM php:8.4-fpm-alpine AS app
 
-# Install utilities
-RUN apk add --no-cache git unzip bash
+# Install utilities and needed PHP extensions
+RUN apk add --no-cache git unzip bash bash-completion libpq-dev $PHPIZE_DEPS \
+    && docker-php-ext-install pdo pdo_pgsql \
+    && apk del --no-network $PHPIZE_DEPS
 
 # Install Composer from official image
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
 
-# Default command shows PHP version
-CMD ["php", "-v"]
+# Expose FPM port (for nginx upstream)
+EXPOSE 9000
+
+# Default command runs php-fpm
+CMD ["php-fpm"]
