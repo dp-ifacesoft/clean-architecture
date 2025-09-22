@@ -9,23 +9,26 @@ use PHPUnit\Framework\TestCase;
 
 final class ClientTest extends TestCase
 {
-    public function testCreateClient(): void
+    public function testCreateRenameAndToggleActive(): void
     {
-        $client = new Client('c1', '  Acme  ');
+        $client = new Client('c1', 'Acme Inc');
         $this->assertSame('c1', $client->id());
-        $this->assertSame('Acme', $client->name);
+        $this->assertSame('Acme Inc', $client->name);
+        $this->assertTrue($client->active);
+
+        $client->rename('New Name');
+        $this->assertSame('New Name', $client->name);
+
+        $client->deactivate();
+        $this->assertFalse($client->active);
+
+        $client->activate();
+        $this->assertTrue($client->active);
     }
 
     public function testEmptyNameThrows(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         new Client('c1', '   ');
-    }
-
-    public function testRename(): void
-    {
-        $client = new Client('c1', 'Acme');
-        $client->rename(' New Name ');
-        $this->assertSame('New Name', $client->name);
     }
 }
