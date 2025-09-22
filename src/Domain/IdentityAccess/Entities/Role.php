@@ -1,6 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Domain\IdentityAccess\Entities;
+
+use InvalidArgumentException;
 
 final class Role
 {
@@ -10,8 +14,8 @@ final class Role
     public function __construct(string $id, string $name)
     {
         $id = trim($id);
-        if ($id === '') {
-            throw new \InvalidArgumentException('Role ID is required');
+        if ('' === $id) {
+            throw new InvalidArgumentException('Role ID is required');
         }
         $this->id = $id;
         $this->rename($name);
@@ -20,8 +24,8 @@ final class Role
     public function rename(string $name): void
     {
         $name = trim($name);
-        if ($name === '') {
-            throw new \InvalidArgumentException('Role name cannot be empty');
+        if ('' === $name) {
+            throw new InvalidArgumentException('Role name cannot be empty');
         }
         $this->name = $name;
     }

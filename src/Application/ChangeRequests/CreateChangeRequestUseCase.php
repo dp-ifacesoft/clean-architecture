@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Application\ChangeRequests;
+
+use App\Domain\ChangeRequests\Entities\ChangeRequest;
+use App\Domain\ChangeRequests\Interfaces\ChangeRequestFactoryInterface;
+use App\Domain\ChangeRequests\Interfaces\ChangeRequestManagerInterface;
+
+final class CreateChangeRequestUseCase
+{
+    public function __construct(
+        private readonly ChangeRequestFactoryInterface $changeRequestFactory,
+        private readonly ChangeRequestManagerInterface $changeRequestManager,
+    ) {}
+
+    public function execute(CreateChangeRequestRequest $request): ChangeRequest
+    {
+        $cr = ChangeRequest::create(factory: $this->changeRequestFactory, projectId: $request->projectId, title: $request->title, description: $request->description);
+        $cr->save(manager: $this->changeRequestManager);
+
+        return $cr;
+    }
+}

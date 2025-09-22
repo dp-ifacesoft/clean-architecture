@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Tests\Domain\ClientManagement;
 
 use App\Domain\ClientManagement\Entities\Client;
+use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @internal
+ */
 final class ClientTest extends TestCase
 {
     public function testCreateRenameAndToggleActive(): void
@@ -28,7 +32,7 @@ final class ClientTest extends TestCase
 
     public function testEmptyNameThrows(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         new Client('c1', '   ');
     }
 }

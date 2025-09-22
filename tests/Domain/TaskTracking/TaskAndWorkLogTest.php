@@ -7,8 +7,12 @@ namespace App\Tests\Domain\TaskTracking;
 use App\Domain\TaskTracking\Entities\Task;
 use App\Domain\TaskTracking\Entities\WorkLog;
 use DateTimeImmutable;
+use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @internal
+ */
 final class TaskAndWorkLogTest extends TestCase
 {
     public function testCreateTaskAndAssign(): void
@@ -28,7 +32,7 @@ final class TaskAndWorkLogTest extends TestCase
 
     public function testEmptyTaskTitleThrows(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         new Task('t1', 'cr1', '   ');
     }
 
@@ -41,7 +45,7 @@ final class TaskAndWorkLogTest extends TestCase
         $this->assertSame(30, $wl->minutesSpent());
         $this->assertSame('desc', $wl->description());
 
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         new WorkLog('wl2', 't1', 'perf1', new DateTimeImmutable('2024-06-02'), 0, 'd');
     }
 }

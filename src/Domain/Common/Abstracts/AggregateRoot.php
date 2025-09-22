@@ -6,9 +6,7 @@ namespace App\Domain\Common\Abstracts;
 
 abstract class AggregateRoot
 {
-    public function __construct(protected readonly string $id)
-    {
-    }
+    public function __construct(protected readonly string $id) {}
 
     public function id(): string
     {

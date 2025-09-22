@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Tests\Domain\ChangeRequests;
 
 use App\Domain\ChangeRequests\Entities\ChangeRequest;
+use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @internal
+ */
 final class ChangeRequestTest extends TestCase
 {
     public function testCreateAndActivation(): void
@@ -27,13 +31,13 @@ final class ChangeRequestTest extends TestCase
 
     public function testEmptyProjectIdThrows(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         new ChangeRequest('cr1', '   ', 'T', 'D');
     }
 
     public function testEmptyTitleThrows(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         new ChangeRequest('cr1', 'p1', '   ', 'D');
     }
 }

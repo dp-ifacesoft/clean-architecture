@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Common\ValueObject;
 
 use DateTimeImmutable;
+use InvalidArgumentException;
 
 final readonly class DateRange
 {
@@ -13,7 +14,7 @@ final readonly class DateRange
         public DateTimeImmutable $end,
     ) {
         if ($end < $start) {
-            throw new \InvalidArgumentException('End date must not be earlier than start date');
+            throw new InvalidArgumentException('End date must not be earlier than start date');
         }
     }
 
