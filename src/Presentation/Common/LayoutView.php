@@ -35,11 +35,11 @@ final class LayoutView
             </head>
             <body>
             <header>
-              <h1>Clean Architecture / DDD — Demo</h1>
+              <h1>УТЗ</h1>
               <nav>
-                <a href="?">Home</a>
-                <a href="?action=clients">Clients</a>
-                <a href="?action=projects">Projects</a>
+                <a href="/"></a>
+                <a href="/clients">Clients</a>
+                <a href="/projects">Projects</a>
               </nav>
             </header>
             <main>

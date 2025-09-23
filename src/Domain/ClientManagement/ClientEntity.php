@@ -11,13 +11,24 @@ use InvalidArgumentException;
 
 final class ClientEntity extends AggregateRoot
 {
-    public string $name;
-    public bool $active = true;
+    private string $name;
+    private bool $active;
 
-    public function __construct(string $id, string $name)
+    public function __construct(string $id, string $name, bool $active = true)
     {
         parent::__construct($id);
-        $this->rename($name);
+        $this->validateAndSetName($name);
+        $this->active = $active;
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->active;
     }
 
     public static function create(ClientFactoryInterface $factory, string $name): self
@@ -27,11 +38,7 @@ final class ClientEntity extends AggregateRoot
 
     public function rename(string $name): void
     {
-        $name = trim($name);
-        if ('' === $name) {
-            throw new InvalidArgumentException('Client name cannot be empty');
-        }
-        $this->name = $name;
+        $this->validateAndSetName($name);
     }
 
     public function deactivate(): void
@@ -47,5 +54,14 @@ final class ClientEntity extends AggregateRoot
     public function save(ClientManagerInterface $manager): void
     {
         $manager->save($this);
+    }
+
+    private function validateAndSetName(string $name): void
+    {
+        $name = trim($name);
+        if ('' === $name) {
+            throw new InvalidArgumentException('Client name cannot be empty');
+        }
+        $this->name = $name;
     }
 }

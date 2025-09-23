@@ -45,7 +45,7 @@ final class ProjectsView
               {$msg}
               <details open>
                 <summary>Create project</summary>
-                <form method="post" action="?action=projects:create">
+                <form method="post" action="/projects/create">
                   <label>Client ID <input type="text" name="clientId" required /></label>
                   <label>Name <input type="text" name="name" required /></label>
                   <button type="submit">Create</button>
@@ -54,7 +54,7 @@ final class ProjectsView
 
               <details>
                 <summary>Rename project</summary>
-                <form method="post" action="?action=projects:rename">
+                <form method="post" action="/projects/rename">
                   <label>Project ID <input type="text" name="id" required /></label>
                   <label>New name <input type="text" name="name" required /></label>
                   <button type="submit">Rename</button>
@@ -63,7 +63,7 @@ final class ProjectsView
 
               <details>
                 <summary>Deactivate project</summary>
-                <form method="post" action="?action=projects:deactivate">
+                <form method="post" action="/projects/deactivate">
                   <label>Project ID <input type="text" name="id" required /></label>
                   <button type="submit">Deactivate</button>
                 </form>

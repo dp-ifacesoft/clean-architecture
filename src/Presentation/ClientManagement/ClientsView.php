@@ -44,7 +44,7 @@ final class ClientsView
               {$msg}
               <details open>
                 <summary>Create client</summary>
-                <form method="post" action="?action=clients:create">
+                <form method="post" action="/clients/create">
                   <label>Name <input type="text" name="name" required /></label>
                   <button type="submit">Create</button>
                 </form>
@@ -52,7 +52,7 @@ final class ClientsView
 
               <details>
                 <summary>Rename client</summary>
-                <form method="post" action="?action=clients:rename">
+                <form method="post" action="/clients/rename">
                   <label>Client ID <input type="text" name="id" required /></label>
                   <label>New name <input type="text" name="name" required /></label>
                   <button type="submit">Rename</button>
@@ -61,7 +61,7 @@ final class ClientsView
 
               <details>
                 <summary>Deactivate client</summary>
-                <form method="post" action="?action=clients:deactivate">
+                <form method="post" action="/clients/deactivate">
                   <label>Client ID <input type="text" name="id" required /></label>
                   <button type="submit">Deactivate</button>
                 </form>

@@ -24,12 +24,12 @@ final readonly class CreateClientController
     {
         try {
             $name = (string) $request->request->get('name', '');
-            $client = $this->createClientUseCase->execute(new CreateClientRequest(name: $name));
+            $clientModelView = $this->createClientUseCase->execute(new CreateClientRequest(name: $name));
 
             $row = [
-                'id' => $client->id(),
-                'name' => $client->name,
-                'active' => $client->active,
+                'id' => $clientModelView->id,
+                'name' => $clientModelView->name,
+                'active' => $clientModelView->active,
             ];
 
             // Update recent clients

@@ -32,6 +32,12 @@ services:
     App\Domain\ClientManagement\Interfaces\ClientManagerInterface:
         class: App\Infrastructure\InMemory\ClientManagement\InMemoryClientManager
 
+    App\Application\ClientManagement\Interfaces\ClientPresenterInterface:
+        class: App\Infrastructure\ClientManagement\ClientPresenter
+
+    App\Application\ProjectManagement\Interfaces\ProjectPresenterInterface:
+        class: App\Infrastructure\ProjectManagement\ProjectPresenter
+
     App\Domain\ProjectManagement\Interfaces\ProjectRepositoryInterface:
         class: App\Infrastructure\InMemory\ProjectManagement\InMemoryProjectRepository
 

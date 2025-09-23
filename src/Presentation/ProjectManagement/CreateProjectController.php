@@ -25,13 +25,13 @@ final readonly class CreateProjectController
         try {
             $clientId = (string) $request->request->get('clientId', '');
             $name = (string) $request->request->get('name', '');
-            $project = $this->createProjectUseCase->execute(new CreateProjectRequest(clientId: $clientId, name: $name));
+            $projectModelView = $this->createProjectUseCase->execute(new CreateProjectRequest(clientId: $clientId, name: $name));
 
             $row = [
-                'id' => $project->id(),
-                'clientId' => $project->clientId,
-                'name' => $project->name,
-                'active' => $project->active,
+                'id' => $projectModelView->id,
+                'clientId' => $projectModelView->clientId,
+                'name' => $projectModelView->name,
+                'active' => $projectModelView->active,
             ];
 
             // Update recent projects

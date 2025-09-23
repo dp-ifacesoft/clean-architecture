@@ -17,17 +17,17 @@ final class ClientTest extends TestCase
     {
         $client = new ClientEntity('c1', 'Acme Inc');
         $this->assertSame('c1', $client->id());
-        $this->assertSame('Acme Inc', $client->name);
-        $this->assertTrue($client->active);
+        $this->assertSame('Acme Inc', $client->getName());
+        $this->assertTrue($client->isActive());
 
         $client->rename('New Name');
-        $this->assertSame('New Name', $client->name);
+        $this->assertSame('New Name', $client->getName());
 
         $client->deactivate();
-        $this->assertFalse($client->active);
+        $this->assertFalse($client->isActive());
 
         $client->activate();
-        $this->assertTrue($client->active);
+        $this->assertTrue($client->isActive());
     }
 
     public function testEmptyNameThrows(): void
