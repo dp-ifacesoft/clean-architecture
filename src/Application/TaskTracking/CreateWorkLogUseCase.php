@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Application\TaskTracking;
 
-use App\Domain\TaskTracking\Entities\WorkLog;
 use App\Domain\TaskTracking\Interfaces\WorkLogFactoryInterface;
 use App\Domain\TaskTracking\Interfaces\WorkLogManagerInterface;
+use App\Domain\TaskTracking\WorkLogEntity;
 
 final class CreateWorkLogUseCase
 {
@@ -15,9 +15,9 @@ final class CreateWorkLogUseCase
         private readonly WorkLogManagerInterface $workLogManager,
     ) {}
 
-    public function execute(CreateWorkLogRequest $request): WorkLog
+    public function execute(CreateWorkLogRequest $request): WorkLogEntity
     {
-        $workLog = WorkLog::create(
+        $workLog = WorkLogEntity::create(
             factory: $this->workLogFactory,
             taskId: $request->taskId,
             performerId: $request->performerId,

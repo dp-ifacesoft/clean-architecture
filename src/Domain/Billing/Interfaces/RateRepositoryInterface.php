@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domain\Billing\Interfaces;
 
-use App\Domain\Billing\Entities\Rate;
+use App\Domain\Billing\RateEntity;
 
 interface RateRepositoryInterface
 {
     public function nextId(): string;
 
-    public function getById(string $id): ?Rate;
+    public function getById(string $id): ?RateEntity;
 
-    public function save(Rate $rate): void;
+    public function save(RateEntity $rate): void;
 }

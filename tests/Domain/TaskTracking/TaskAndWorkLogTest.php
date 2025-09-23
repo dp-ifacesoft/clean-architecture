@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Domain\TaskTracking;
 
-use App\Domain\TaskTracking\Entities\Task;
-use App\Domain\TaskTracking\Entities\WorkLog;
+use App\Domain\TaskTracking\TaskEntity;
+use App\Domain\TaskTracking\WorkLogEntity;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -17,7 +17,7 @@ final class TaskAndWorkLogTest extends TestCase
 {
     public function testCreateTaskAndAssign(): void
     {
-        $task = new Task('t1', 'cr1', '  Do something  ');
+        $task = new TaskEntity('t1', 'cr1', '  Do something  ');
         $this->assertSame('t1', $task->id());
         $this->assertSame('cr1', $task->crId());
         $this->assertSame('Do something', $task->title());
@@ -33,12 +33,12 @@ final class TaskAndWorkLogTest extends TestCase
     public function testEmptyTaskTitleThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        new Task('t1', 'cr1', '   ');
+        new TaskEntity('t1', 'cr1', '   ');
     }
 
     public function testWorkLogValidation(): void
     {
-        $wl = new WorkLog('wl1', 't1', 'perf1', new DateTimeImmutable('2024-06-02'), 30, '  desc  ');
+        $wl = new WorkLogEntity('wl1', 't1', 'perf1', new DateTimeImmutable('2024-06-02'), 30, '  desc  ');
         $this->assertSame('wl1', $wl->id());
         $this->assertSame('t1', $wl->taskId());
         $this->assertSame('perf1', $wl->performerId());
@@ -46,6 +46,6 @@ final class TaskAndWorkLogTest extends TestCase
         $this->assertSame('desc', $wl->description());
 
         $this->expectException(InvalidArgumentException::class);
-        new WorkLog('wl2', 't1', 'perf1', new DateTimeImmutable('2024-06-02'), 0, 'd');
+        new WorkLogEntity('wl2', 't1', 'perf1', new DateTimeImmutable('2024-06-02'), 0, 'd');
     }
 }

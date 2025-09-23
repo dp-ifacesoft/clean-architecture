@@ -1,0 +1,18 @@
+# Ignore project files
+.idea/
+*.iml
+
+## Ignore all .java files except the ones from the 'src/main' folder
+#*.java
+#!src/main/**/*.java
+
+var/
+vendor/
+
+*.log
+*.tmp
+*.lock
+*.cache
+
+.env
+.env.*

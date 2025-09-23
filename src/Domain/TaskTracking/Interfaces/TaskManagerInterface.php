@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\TaskTracking\Interfaces;
 
-use App\Domain\TaskTracking\Entities\Task;
+use App\Domain\TaskTracking\TaskEntity;
 
 interface TaskManagerInterface
 {
-    public function save(Task $task): void;
+    public function save(TaskEntity $task): void;
 }

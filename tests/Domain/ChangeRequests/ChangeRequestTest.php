@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Domain\ChangeRequests;
 
-use App\Domain\ChangeRequests\Entities\ChangeRequest;
+use App\Domain\ChangeRequests\ChangeRequestEntity;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
@@ -15,7 +15,7 @@ final class ChangeRequestTest extends TestCase
 {
     public function testCreateAndActivation(): void
     {
-        $cr = new ChangeRequest('cr1', 'p1', '  Title  ', '  Desc  ');
+        $cr = new ChangeRequestEntity('cr1', 'p1', '  Title  ', '  Desc  ');
         $this->assertSame('cr1', $cr->id());
         $this->assertSame('p1', $cr->projectId);
         $this->assertSame('Title', $cr->title);
@@ -32,12 +32,12 @@ final class ChangeRequestTest extends TestCase
     public function testEmptyProjectIdThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        new ChangeRequest('cr1', '   ', 'T', 'D');
+        new ChangeRequestEntity('cr1', '   ', 'T', 'D');
     }
 
     public function testEmptyTitleThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        new ChangeRequest('cr1', 'p1', '   ', 'D');
+        new ChangeRequestEntity('cr1', 'p1', '   ', 'D');
     }
 }

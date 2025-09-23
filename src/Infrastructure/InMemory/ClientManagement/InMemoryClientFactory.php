@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\InMemory\ClientManagement;
 
-use App\Domain\ClientManagement\Entities\Client;
+use App\Domain\ClientManagement\ClientEntity;
 use App\Domain\ClientManagement\Interfaces\ClientFactoryInterface;
 use App\Domain\ClientManagement\Interfaces\ClientRepositoryInterface;
 
@@ -12,10 +12,10 @@ final class InMemoryClientFactory implements ClientFactoryInterface
 {
     public function __construct(private readonly ClientRepositoryInterface $clientRepository) {}
 
-    public function create(string $name): Client
+    public function create(string $name): ClientEntity
     {
         $id = $this->clientRepository->nextId();
 
-        return new Client(id: $id, name: $name);
+        return new ClientEntity(id: $id, name: $name);
     }
 }

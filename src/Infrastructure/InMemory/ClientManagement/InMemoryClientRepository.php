@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\InMemory\ClientManagement;
 
-use App\Domain\ClientManagement\Entities\Client;
+use App\Domain\ClientManagement\ClientEntity;
 use App\Domain\ClientManagement\Interfaces\ClientRepositoryInterface;
 
 final class InMemoryClientRepository implements ClientRepositoryInterface
 {
-    /** @var array<string, Client> */
+    /** @var array<string, ClientEntity> */
     private array $items = [];
 
     public function nextId(): string
@@ -17,12 +17,12 @@ final class InMemoryClientRepository implements ClientRepositoryInterface
         return bin2hex(random_bytes(16));
     }
 
-    public function getById(string $id): ?Client
+    public function getById(string $id): ?ClientEntity
     {
         return $this->items[$id] ?? null;
     }
 
-    public function save(Client $client): void
+    public function save(ClientEntity $client): void
     {
         $this->items[$client->id()] = $client;
     }

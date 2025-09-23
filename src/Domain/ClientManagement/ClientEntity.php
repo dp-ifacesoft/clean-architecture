@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\ClientManagement\Entities;
+namespace App\Domain\ClientManagement;
 
 use App\Domain\ClientManagement\Interfaces\ClientFactoryInterface;
 use App\Domain\ClientManagement\Interfaces\ClientManagerInterface;
 use App\Domain\Common\Abstracts\AggregateRoot;
 use InvalidArgumentException;
 
-final class Client extends AggregateRoot
+final class ClientEntity extends AggregateRoot
 {
     public string $name;
     public bool $active = true;

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\IdentityAccess\Entities;
+namespace App\Domain\IdentityAccess;
 
 use InvalidArgumentException;
 
-final class Role
+final class RoleEntity
 {
     public readonly string $id;
     public string $name;
@@ -19,6 +19,11 @@ final class Role
         }
         $this->id = $id;
         $this->rename($name);
+    }
+
+    public function id(): string
+    {
+        return $this->id;
     }
 
     public function rename(string $name): void

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\IdentityAccess\Entities;
+namespace App\Domain\IdentityAccess;
 
 use App\Domain\Common\Abstracts\AggregateRoot;
 use InvalidArgumentException;
 
-final class RoleAssignment extends AggregateRoot
+final class RoleAssignmentEntity extends AggregateRoot
 {
     public readonly string $crId; // ChangeRequest ID
     public readonly string $performerId;

@@ -1,0 +1,81 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Kernel.php'
+
+    # Controllers
+    App\Presentation\:
+        resource: '../src/Presentation/'
+        tags: ['controller.service_arguments']
+
+    # Application Use Cases
+    App\Application\:
+        resource: '../src/Application/'
+
+    # Infrastructure Services
+    App\Infrastructure\:
+        resource: '../src/Infrastructure/'
+
+    # Repositories - InMemory implementations
+    App\Domain\ClientManagement\Interfaces\ClientRepositoryInterface:
+        class: App\Infrastructure\InMemory\ClientManagement\InMemoryClientRepository
+
+    App\Domain\ClientManagement\Interfaces\ClientFactoryInterface:
+        class: App\Infrastructure\InMemory\ClientManagement\InMemoryClientFactory
+
+    App\Domain\ClientManagement\Interfaces\ClientManagerInterface:
+        class: App\Infrastructure\InMemory\ClientManagement\InMemoryClientManager
+
+    App\Domain\ProjectManagement\Interfaces\ProjectRepositoryInterface:
+        class: App\Infrastructure\InMemory\ProjectManagement\InMemoryProjectRepository
+
+    App\Domain\ProjectManagement\Interfaces\ProjectFactoryInterface:
+        class: App\Infrastructure\InMemory\ProjectManagement\InMemoryProjectFactory
+
+    App\Domain\ProjectManagement\Interfaces\ProjectManagerInterface:
+        class: App\Infrastructure\InMemory\ProjectManagement\InMemoryProjectManager
+
+    App\Domain\ChangeRequests\Interfaces\ChangeRequestRepositoryInterface:
+        class: App\Infrastructure\InMemory\ChangeRequests\InMemoryChangeRequestRepository
+
+    App\Domain\ChangeRequests\Interfaces\ChangeRequestFactoryInterface:
+        class: App\Infrastructure\InMemory\ChangeRequests\InMemoryChangeRequestFactory
+
+    App\Domain\ChangeRequests\Interfaces\ChangeRequestManagerInterface:
+        class: App\Infrastructure\InMemory\ChangeRequests\InMemoryChangeRequestManager
+
+    App\Domain\TaskTracking\Interfaces\TaskRepositoryInterface:
+        class: App\Infrastructure\InMemory\TaskTracking\InMemoryTaskRepository
+
+    App\Domain\TaskTracking\Interfaces\TaskFactoryInterface:
+        class: App\Infrastructure\InMemory\TaskTracking\InMemoryTaskFactory
+
+    App\Domain\TaskTracking\Interfaces\TaskManagerInterface:
+        class: App\Infrastructure\InMemory\TaskTracking\InMemoryTaskManager
+
+    App\Domain\TaskTracking\Interfaces\WorkLogRepositoryInterface:
+        class: App\Infrastructure\InMemory\TaskTracking\InMemoryWorkLogRepository
+
+    App\Domain\TaskTracking\Interfaces\WorkLogFactoryInterface:
+        class: App\Infrastructure\InMemory\TaskTracking\InMemoryWorkLogFactory
+
+    App\Domain\TaskTracking\Interfaces\WorkLogManagerInterface:
+        class: App\Infrastructure\InMemory\TaskTracking\InMemoryWorkLogManager
+
+    App\Domain\Billing\Interfaces\RateRepositoryInterface:
+        class: App\Infrastructure\InMemory\Billing\InMemoryRateRepository
+
+    App\Domain\IdentityAccess\Interfaces\PerformerRepositoryInterface:
+        class: App\Infrastructure\InMemory\IdentityAccess\InMemoryPerformerRepository
+
+    App\Domain\IdentityAccess\Interfaces\RoleRepositoryInterface:
+        class: App\Infrastructure\InMemory\IdentityAccess\InMemoryRoleRepository
+
+    App\Domain\IdentityAccess\Interfaces\RoleAssignmentRepositoryInterface:
+        class: App\Infrastructure\InMemory\IdentityAccess\InMemoryRoleAssignmentRepository

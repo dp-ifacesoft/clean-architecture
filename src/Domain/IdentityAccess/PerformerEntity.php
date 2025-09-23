@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\IdentityAccess\Entities;
+namespace App\Domain\IdentityAccess;
 
 use App\Domain\Common\Abstracts\AggregateRoot;
 use InvalidArgumentException;
 
-final class Performer extends AggregateRoot
+final class PerformerEntity extends AggregateRoot
 {
     public string $displayName;
 

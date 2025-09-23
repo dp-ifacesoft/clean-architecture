@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Billing\Entities;
+namespace App\Domain\Billing;
 
 use App\Domain\Common\Abstracts\AggregateRoot;
 use App\Domain\Common\ValueObject\DateRange;
 use DateTimeImmutable;
 use InvalidArgumentException;
 
-final class Rate extends AggregateRoot
+final class RateEntity extends AggregateRoot
 {
     public readonly string $roleId;
     public readonly string $crId;

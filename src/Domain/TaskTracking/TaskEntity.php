@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\TaskTracking\Entities;
+namespace App\Domain\TaskTracking;
 
 use App\Domain\Common\Abstracts\AggregateRoot;
 use App\Domain\TaskTracking\Interfaces\TaskFactoryInterface;
 use App\Domain\TaskTracking\Interfaces\TaskManagerInterface;
 use InvalidArgumentException;
 
-final class Task extends AggregateRoot
+final class TaskEntity extends AggregateRoot
 {
     public readonly string $crId;
     public string $title;

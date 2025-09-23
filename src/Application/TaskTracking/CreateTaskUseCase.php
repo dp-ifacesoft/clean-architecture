@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Application\TaskTracking;
 
-use App\Domain\TaskTracking\Entities\Task;
 use App\Domain\TaskTracking\Interfaces\TaskFactoryInterface;
 use App\Domain\TaskTracking\Interfaces\TaskManagerInterface;
+use App\Domain\TaskTracking\TaskEntity;
 
 final class CreateTaskUseCase
 {
@@ -15,9 +15,9 @@ final class CreateTaskUseCase
         private readonly TaskManagerInterface $taskManager,
     ) {}
 
-    public function execute(CreateTaskRequest $request): Task
+    public function execute(CreateTaskRequest $request): TaskEntity
     {
-        $task = Task::create(factory: $this->taskFactory, crId: $request->crId, title: $request->title, roleAssignmentId: $request->roleAssignmentId);
+        $task = TaskEntity::create(factory: $this->taskFactory, crId: $request->crId, title: $request->title, roleAssignmentId: $request->roleAssignmentId);
         $task->save(manager: $this->taskManager);
 
         return $task;

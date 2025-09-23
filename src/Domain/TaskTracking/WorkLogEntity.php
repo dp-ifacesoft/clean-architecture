@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\TaskTracking\Entities;
+namespace App\Domain\TaskTracking;
 
 use App\Domain\Common\Abstracts\AggregateRoot;
 use App\Domain\TaskTracking\Interfaces\WorkLogFactoryInterface;
@@ -10,7 +10,7 @@ use App\Domain\TaskTracking\Interfaces\WorkLogManagerInterface;
 use DateTimeImmutable;
 use InvalidArgumentException;
 
-final class WorkLog extends AggregateRoot
+final class WorkLogEntity extends AggregateRoot
 {
     public readonly string $taskId;
     public readonly string $performerId;

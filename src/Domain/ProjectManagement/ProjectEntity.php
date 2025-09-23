@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\ProjectManagement\Entities;
+namespace App\Domain\ProjectManagement;
 
 use App\Domain\Common\Abstracts\AggregateRoot;
 use App\Domain\ProjectManagement\Interfaces\ProjectFactoryInterface;
 use App\Domain\ProjectManagement\Interfaces\ProjectManagerInterface;
 use InvalidArgumentException;
 
-final class Project extends AggregateRoot
+final class ProjectEntity extends AggregateRoot
 {
     public readonly string $clientId;
     public string $name;

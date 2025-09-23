@@ -3,13 +3,17 @@ services:
     container_name: ca-app
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: docker/php-fpm/Dockerfile
     working_dir: /app
+    user: "1000:1000"
     volumes:
       - ./:/app
     environment:
+      - APP_ENV=dev
+      - APP_SECRET=
       - COMPOSER_ALLOW_SUPERUSER=1
-    command: bash -lc "composer install --no-interaction --no-progress && php -v"
+      - DEFAULT_URI=http://localhost
+    command: bash -lc "composer install --no-interaction --no-progress && php-fpm"
 
   ca-nginx:
     container_name: ca-nginx

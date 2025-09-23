@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\InMemory\ProjectManagement;
 
-use App\Domain\ProjectManagement\Entities\Project;
 use App\Domain\ProjectManagement\Interfaces\ProjectRepositoryInterface;
+use App\Domain\ProjectManagement\ProjectEntity;
 
 final class InMemoryProjectRepository implements ProjectRepositoryInterface
 {
-    /** @var array<string, Project> */
+    /** @var array<string, ProjectEntity> */
     private array $items = [];
 
     public function nextId(): string
@@ -17,12 +17,12 @@ final class InMemoryProjectRepository implements ProjectRepositoryInterface
         return bin2hex(random_bytes(16));
     }
 
-    public function getById(string $id): ?Project
+    public function getById(string $id): ?ProjectEntity
     {
         return $this->items[$id] ?? null;
     }
 
-    public function save(Project $project): void
+    public function save(ProjectEntity $project): void
     {
         $this->items[$project->id()] = $project;
     }

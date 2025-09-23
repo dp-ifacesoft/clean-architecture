@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\ChangeRequests\Entities;
+namespace App\Domain\ChangeRequests;
 
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestFactoryInterface;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestManagerInterface;
 use App\Domain\Common\Abstracts\AggregateRoot;
 use InvalidArgumentException;
 
-final class ChangeRequest extends AggregateRoot
+final class ChangeRequestEntity extends AggregateRoot
 {
     public readonly string $projectId;
     public string $title;

@@ -3,14 +3,26 @@
   "description": "Demo project illustrating Clean Architecture and DDD: Time Tracking System",
   "type": "project",
   "require": {
-    "php": ">=8.4"
+    "php": ">=8.4",
+    "symfony/framework-bundle": "^7.2",
+    "symfony/form": "^7.2",
+    "symfony/validator": "^7.2",
+    "symfony/yaml": "^7.2",
+    "symfony/flex": "^2.8",
+    "symfony/twig-bundle": "^7.3",
+    "twig/extra-bundle": "^2.12|^3.0",
+    "twig/twig": "^2.12|^3.0",
+    "symfony/runtime": "^7.3",
+    "symfony/dotenv": "^7.3"
   },
   "require-dev": {
+    "roave/security-advisories": "dev-latest",
     "phpunit/phpunit": "^12.3",
     "phpstan/phpstan": "^2.1",
     "phpstan/phpstan-symfony": "^2.0",
     "friendsofphp/php-cs-fixer": "^3.87",
-    "deptrac/deptrac": "^4.2"
+    "deptrac/deptrac": "^4.2",
+    "symfony/browser-kit": "^7.2"
   },
   "autoload": {
     "psr-4": {
@@ -27,6 +39,16 @@
     "stan": "phpstan analyse -c phpstan.neon.dist",
     "cs:fix": "php-cs-fixer fix --config=.php-cs-fixer.dist.php --ansi",
     "cs:check": "php-cs-fixer fix --dry-run --diff --config=.php-cs-fixer.dist.php --ansi",
-    "deptrac": "deptrac --config-file=deptrac.yaml"
+    "deptrac": "deptrac --config-file=deptrac.yaml",
+    "auto-scripts": {
+      "cache:clear": "symfony-cmd",
+      "assets:install %PUBLIC_DIR%": "symfony-cmd"
+    }
+  },
+  "config": {
+    "allow-plugins": {
+      "symfony/flex": true,
+      "symfony/runtime": true
+    }
   }
 }

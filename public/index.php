@@ -2,8 +2,17 @@
 
 declare(strict_types=1);
 
-// Minimal public entrypoint for the demo environment.
-// In real project this would be Symfony's front controller (public/index.php).
+use App\Kernel;
+use Symfony\Component\HttpFoundation\Request;
 
-echo "<h1>Clean Architecture / DDD — Demo</h1>\n";
-echo "<p>PHP-FPM + Nginx are up. This is a placeholder.\n";
+require_once dirname(__DIR__) . '/vendor/autoload.php';
+
+// Create Kernel
+$kernel = new Kernel($_SERVER['APP_ENV'] ?? 'prod', (bool) ($_SERVER['APP_DEBUG'] ?? false));
+
+// Handle Request
+$request = Request::createFromGlobals();
+$response = $kernel->handle($request);
+$response->send();
+
+$kernel->terminate($request, $response);

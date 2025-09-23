@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domain\ChangeRequests\Interfaces;
 
-use App\Domain\ChangeRequests\Entities\ChangeRequest;
+use App\Domain\ChangeRequests\ChangeRequestEntity;
 
 interface ChangeRequestRepositoryInterface
 {
     public function nextId(): string;
 
-    public function getById(string $id): ?ChangeRequest;
+    public function getById(string $id): ?ChangeRequestEntity;
 
-    public function save(ChangeRequest $changeRequest): void;
+    public function save(ChangeRequestEntity $changeRequest): void;
 }
