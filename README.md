@@ -72,10 +72,10 @@
 
 Навигация по документации
 - Гайдлайны проекта:
-  - ./.junie/guidelines.md
-  - ./.junie/conventions.md
-  - ./.junie/php.md
-  - ./.junie/tooling.md
+  - .junie/guidelines.md
+  - .junie/conventions.md
+  - .junie/php.md
+  - .junie/tooling.md
 - О слоях:
   - src/Domain/README.md — доменная модель и принципы
   - src/Application/README.md — use-cases и DTO
