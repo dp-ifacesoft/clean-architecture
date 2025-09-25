@@ -3,7 +3,6 @@
 /.phpstan-cache/
 /.phpunit.cache/
 /.idea/
-/.deptrac.cache
 /.php-cs-fixer.cache
 /.junie/guidelines.md:Zone.Identifier
 ###> symfony/framework-bundle ###
@@ -12,8 +11,7 @@
 /.env.*.local
 /config/secrets/prod/prod.decrypt.private.php
 /public/bundles/
-/var/
-/vendor/
+
 ###< symfony/framework-bundle ###
 
 ###> deptrac/deptrac ###

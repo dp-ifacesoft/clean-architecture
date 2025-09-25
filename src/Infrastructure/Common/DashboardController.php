@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Presentation\Common;
+namespace App\Infrastructure\Common;
 
+use App\Presentation\Common\LayoutView;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 

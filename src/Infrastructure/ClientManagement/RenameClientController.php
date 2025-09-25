@@ -2,44 +2,36 @@
 
 declare(strict_types=1);
 
-namespace App\Presentation\ClientManagement;
+namespace App\Infrastructure\ClientManagement;
 
-use App\Application\ClientManagement\CreateClientRequest;
-use App\Application\ClientManagement\CreateClientUseCase;
+use App\Application\ClientManagement\RenameClientRequest;
+use App\Application\ClientManagement\RenameClientUseCase;
+use App\Presentation\ClientManagement\ClientsView;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Throwable;
 
-#[Route('/clients/create', name: 'clients_create', methods: ['POST'])]
-final readonly class CreateClientController
+#[Route('/clients/rename', name: 'clients_rename', methods: ['POST'])]
+final readonly class RenameClientController
 {
     public function __construct(
-        private CreateClientUseCase $createClientUseCase,
+        private RenameClientUseCase $renameClientUseCase,
         private ClientsView $clientsView,
     ) {}
 
     public function __invoke(Request $request, SessionInterface $session): Response
     {
         try {
+            $id = (string) $request->request->get('id', '');
             $name = (string) $request->request->get('name', '');
-            $clientModelView = $this->createClientUseCase->execute(new CreateClientRequest(name: $name));
 
-            $row = [
-                'id' => $clientModelView->id,
-                'name' => $clientModelView->name,
-                'active' => $clientModelView->active,
-            ];
+            $this->renameClientUseCase->execute(new RenameClientRequest(clientId: $id, name: $name));
 
-            // Update recent clients
             $recent = $this->getRecentClients($session);
-            array_unshift($recent, $row);
-            $recent = \array_slice($recent, 0, 10);
-            $session->set('recent.clients', $recent);
-
             $content = $this->clientsView->render([
-                'created' => $row,
+                'updated' => 'Client renamed successfully',
                 'recent' => $recent,
             ]);
         } catch (Throwable $e) {

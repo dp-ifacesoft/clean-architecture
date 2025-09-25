@@ -1,17 +1,17 @@
 common_controllers:
     resource:
-        path: ../src/Presentation/Common/
-        namespace: App\Presentation\Common
+        path: ../src/Infrastructure/Common/
+        namespace: App\Infrastructure\Common
     type: attribute
 
 client_management_controllers:
     resource:
-        path: ../src/Presentation/ClientManagement/
-        namespace: App\Presentation\ClientManagement
+        path: ../src/Infrastructure/ClientManagement/
+        namespace: App\Infrastructure\ClientManagement
     type: attribute
 
 project_management_controllers:
     resource:
-        path: ../src/Presentation/ProjectManagement/
-        namespace: App\Presentation\ProjectManagement
+        path: ../src/Infrastructure/ProjectManagement/
+        namespace: App\Infrastructure\ProjectManagement
     type: attribute

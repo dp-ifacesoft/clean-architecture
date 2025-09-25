@@ -2,21 +2,22 @@
 
 declare(strict_types=1);
 
-namespace App\Presentation\ProjectManagement;
+namespace App\Infrastructure\ProjectManagement;
 
-use App\Application\ProjectManagement\DeactivateProjectRequest;
-use App\Application\ProjectManagement\DeactivateProjectUseCase;
+use App\Application\ProjectManagement\RenameProjectRequest;
+use App\Application\ProjectManagement\RenameProjectUseCase;
+use App\Presentation\ProjectManagement\ProjectsView;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Throwable;
 
-#[Route('/projects/deactivate', name: 'projects_deactivate', methods: ['POST'])]
-final readonly class DeactivateProjectController
+#[Route('/projects/rename', name: 'projects_rename', methods: ['POST'])]
+final readonly class RenameProjectController
 {
     public function __construct(
-        private DeactivateProjectUseCase $deactivateProjectUseCase,
+        private RenameProjectUseCase $renameProjectUseCase,
         private ProjectsView $projectsView,
     ) {}
 
@@ -24,12 +25,13 @@ final readonly class DeactivateProjectController
     {
         try {
             $id = (string) $request->request->get('id', '');
+            $name = (string) $request->request->get('name', '');
 
-            $this->deactivateProjectUseCase->execute(new DeactivateProjectRequest(projectId: $id));
+            $this->renameProjectUseCase->execute(new RenameProjectRequest(projectId: $id, name: $name));
 
             $recent = $this->getRecentProjects($session);
             $content = $this->projectsView->render([
-                'updated' => 'Project deactivated successfully',
+                'updated' => 'Project renamed successfully',
                 'recent' => $recent,
             ]);
         } catch (Throwable $e) {

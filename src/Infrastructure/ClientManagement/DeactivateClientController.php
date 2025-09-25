@@ -2,21 +2,22 @@
 
 declare(strict_types=1);
 
-namespace App\Presentation\ClientManagement;
+namespace App\Infrastructure\ClientManagement;
 
-use App\Application\ClientManagement\RenameClientRequest;
-use App\Application\ClientManagement\RenameClientUseCase;
+use App\Application\ClientManagement\DeactivateClientRequest;
+use App\Application\ClientManagement\DeactivateClientUseCase;
+use App\Presentation\ClientManagement\ClientsView;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Throwable;
 
-#[Route('/clients/rename', name: 'clients_rename', methods: ['POST'])]
-final readonly class RenameClientController
+#[Route('/clients/deactivate', name: 'clients_deactivate', methods: ['POST'])]
+final readonly class DeactivateClientController
 {
     public function __construct(
-        private RenameClientUseCase $renameClientUseCase,
+        private DeactivateClientUseCase $deactivateClientUseCase,
         private ClientsView $clientsView,
     ) {}
 
@@ -24,13 +25,12 @@ final readonly class RenameClientController
     {
         try {
             $id = (string) $request->request->get('id', '');
-            $name = (string) $request->request->get('name', '');
 
-            $this->renameClientUseCase->execute(new RenameClientRequest(clientId: $id, name: $name));
+            $this->deactivateClientUseCase->execute(new DeactivateClientRequest(clientId: $id));
 
             $recent = $this->getRecentClients($session);
             $content = $this->clientsView->render([
-                'updated' => 'Client renamed successfully',
+                'updated' => 'Client deactivated successfully',
                 'recent' => $recent,
             ]);
         } catch (Throwable $e) {

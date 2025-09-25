@@ -2,46 +2,35 @@
 
 declare(strict_types=1);
 
-namespace App\Presentation\ProjectManagement;
+namespace App\Infrastructure\ProjectManagement;
 
-use App\Application\ProjectManagement\CreateProjectRequest;
-use App\Application\ProjectManagement\CreateProjectUseCase;
+use App\Application\ProjectManagement\DeactivateProjectRequest;
+use App\Application\ProjectManagement\DeactivateProjectUseCase;
+use App\Presentation\ProjectManagement\ProjectsView;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Throwable;
 
-#[Route('/projects/create', name: 'projects_create', methods: ['POST'])]
-final readonly class CreateProjectController
+#[Route('/projects/deactivate', name: 'projects_deactivate', methods: ['POST'])]
+final readonly class DeactivateProjectController
 {
     public function __construct(
-        private CreateProjectUseCase $createProjectUseCase,
+        private DeactivateProjectUseCase $deactivateProjectUseCase,
         private ProjectsView $projectsView,
     ) {}
 
     public function __invoke(Request $request, SessionInterface $session): Response
     {
         try {
-            $clientId = (string) $request->request->get('clientId', '');
-            $name = (string) $request->request->get('name', '');
-            $projectModelView = $this->createProjectUseCase->execute(new CreateProjectRequest(clientId: $clientId, name: $name));
+            $id = (string) $request->request->get('id', '');
 
-            $row = [
-                'id' => $projectModelView->id,
-                'clientId' => $projectModelView->clientId,
-                'name' => $projectModelView->name,
-                'active' => $projectModelView->active,
-            ];
+            $this->deactivateProjectUseCase->execute(new DeactivateProjectRequest(projectId: $id));
 
-            // Update recent projects
             $recent = $this->getRecentProjects($session);
-            array_unshift($recent, $row);
-            $recent = \array_slice($recent, 0, 10);
-            $session->set('recent.projects', $recent);
-
             $content = $this->projectsView->render([
-                'created' => $row,
+                'updated' => 'Project deactivated successfully',
                 'recent' => $recent,
             ]);
         } catch (Throwable $e) {

@@ -2,42 +2,42 @@
 
 declare(strict_types=1);
 
-namespace App\Presentation\ProjectManagement;
+namespace App\Infrastructure\ClientManagement;
 
+use App\Presentation\ClientManagement\ClientsView;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/projects', name: 'projects_index', methods: ['GET'])]
-final readonly class ProjectsIndexController
+#[Route('/clients', name: 'clients_index', methods: ['GET'])]
+final readonly class ClientsIndexController
 {
     public function __construct(
-        private ProjectsView $projectsView,
+        private ClientsView $clientsView,
     ) {}
 
     public function __invoke(SessionInterface $session): Response
     {
-        $recent = $this->getRecentProjects($session);
-        $content = $this->projectsView->render(['recent' => $recent]);
+        $recent = $this->getRecentClients($session);
+        $content = $this->clientsView->render(['recent' => $recent]);
 
         return new Response($content);
     }
 
     /**
-     * @return list<array{id: string, clientId: string, name: string, active: bool}>
+     * @return list<array{id: string, name: string, active: bool}>
      */
-    private function getRecentProjects(SessionInterface $session): array
+    private function getRecentClients(SessionInterface $session): array
     {
-        $recent = $session->get('recent.projects', []);
+        $recent = $session->get('recent.clients', []);
         if (!\is_array($recent)) {
             return [];
         }
 
         return array_values(array_filter($recent, static function ($item): bool {
             return \is_array($item)
-                && isset($item['id'], $item['clientId'], $item['name'], $item['active'])
+                && isset($item['id'], $item['name'], $item['active'])
                 && \is_string($item['id'])
-                && \is_string($item['clientId'])
                 && \is_string($item['name'])
                 && \is_bool($item['active']);
         }));

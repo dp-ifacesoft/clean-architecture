@@ -2,34 +2,45 @@
 
 declare(strict_types=1);
 
-namespace App\Presentation\ClientManagement;
+namespace App\Infrastructure\ClientManagement;
 
-use App\Application\ClientManagement\DeactivateClientRequest;
-use App\Application\ClientManagement\DeactivateClientUseCase;
+use App\Application\ClientManagement\CreateClientRequest;
+use App\Application\ClientManagement\CreateClientUseCase;
+use App\Presentation\ClientManagement\ClientsView;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Throwable;
 
-#[Route('/clients/deactivate', name: 'clients_deactivate', methods: ['POST'])]
-final readonly class DeactivateClientController
+#[Route('/clients/create', name: 'clients_create', methods: ['POST'])]
+final readonly class CreateClientController
 {
     public function __construct(
-        private DeactivateClientUseCase $deactivateClientUseCase,
+        private CreateClientUseCase $createClientUseCase,
         private ClientsView $clientsView,
     ) {}
 
     public function __invoke(Request $request, SessionInterface $session): Response
     {
         try {
-            $id = (string) $request->request->get('id', '');
+            $name = (string) $request->request->get('name', '');
+            $clientModelView = $this->createClientUseCase->execute(new CreateClientRequest(name: $name));
 
-            $this->deactivateClientUseCase->execute(new DeactivateClientRequest(clientId: $id));
+            $row = [
+                'id' => $clientModelView->id,
+                'name' => $clientModelView->name,
+                'active' => $clientModelView->active,
+            ];
 
+            // Update recent clients
             $recent = $this->getRecentClients($session);
+            array_unshift($recent, $row);
+            $recent = \array_slice($recent, 0, 10);
+            $session->set('recent.clients', $recent);
+
             $content = $this->clientsView->render([
-                'updated' => 'Client deactivated successfully',
+                'created' => $row,
                 'recent' => $recent,
             ]);
         } catch (Throwable $e) {
