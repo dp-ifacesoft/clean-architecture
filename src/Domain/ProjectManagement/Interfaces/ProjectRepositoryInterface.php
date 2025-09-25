@@ -9,7 +9,9 @@ use App\Domain\ProjectManagement\ProjectEntity;
 
 interface ProjectRepositoryInterface extends RepositoryInterface
 {
+    /**
+     * Возвращает проект по идентификатору.
+     * Только операции чтения (query). Для сохранения используйте ProjectManagerInterface.
+     */
     public function getById(string $id): ?ProjectEntity;
-
-    public function save(ProjectEntity $project): void;
 }

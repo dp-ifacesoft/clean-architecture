@@ -8,7 +8,6 @@ use PhpCsFixer\Runner\Parallel\ParallelConfig;
 
 $finder = (new Finder())
     ->in(__DIR__ . '/config')
-    ->in(__DIR__ . '/migrations')
     ->in(__DIR__ . '/src')
     ->in(__DIR__ . '/tests')
 ;
@@ -26,11 +25,11 @@ $rules = [
 //        'binary_operator_spaces' => [
 //            'operators' => ['=>' => 'align_single_space_minimal', '=' => 'align_single_space_minimal']
 //        ],
-    '@PHP80Migration' => true,
-    '@PHP81Migration' => true,
-    '@PHP82Migration' => true,
-    '@PHP83Migration' => true,
-    '@PHP84Migration' => true,
+    '@PHP8x0Migration' => true,
+    '@PHP8x1Migration' => true,
+    '@PHP8x2Migration' => true,
+    '@PHP8x3Migration' => true,
+    '@PHP8x4Migration' => true,
     '@PhpCsFixer' => true,
     '@Symfony:risky' => true,
     'declare_strict_types' => true,

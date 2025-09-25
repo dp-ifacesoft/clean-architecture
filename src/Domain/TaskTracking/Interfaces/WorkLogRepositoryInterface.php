@@ -9,7 +9,9 @@ use App\Domain\TaskTracking\WorkLogEntity;
 
 interface WorkLogRepositoryInterface extends RepositoryInterface
 {
+    /**
+     * Возвращает запись о работе по идентификатору.
+     * Только операции чтения (query). Для сохранения используйте WorkLogManagerInterface.
+     */
     public function getById(string $id): ?WorkLogEntity;
-
-    public function save(WorkLogEntity $workLog): void;
 }

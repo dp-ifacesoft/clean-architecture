@@ -9,7 +9,9 @@ use App\Domain\TaskTracking\TaskEntity;
 
 interface TaskRepositoryInterface extends RepositoryInterface
 {
+    /**
+     * Возвращает задачу по идентификатору.
+     * Только операции чтения (query). Для сохранения используйте TaskManagerInterface.
+     */
     public function getById(string $id): ?TaskEntity;
-
-    public function save(TaskEntity $task): void;
 }

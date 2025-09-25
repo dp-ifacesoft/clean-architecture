@@ -9,7 +9,9 @@ use App\Domain\Common\Interfaces\RepositoryInterface;
 
 interface ChangeRequestRepositoryInterface extends RepositoryInterface
 {
+    /**
+     * Возвращает CR по идентификатору.
+     * Только операции чтения (query). Для сохранения используйте ChangeRequestManagerInterface.
+     */
     public function getById(string $id): ?ChangeRequestEntity;
-
-    public function save(ChangeRequestEntity $changeRequest): void;
 }
