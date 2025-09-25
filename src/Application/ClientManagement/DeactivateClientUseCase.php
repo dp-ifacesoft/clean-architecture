@@ -4,20 +4,34 @@ declare(strict_types=1);
 
 namespace App\Application\ClientManagement;
 
+use App\Application\Common\Interfaces\CommandUseCaseInterface;
+use App\Application\Common\Interfaces\InputInterface;
 use App\Domain\ClientManagement\Interfaces\ClientManagerInterface;
 use App\Domain\ClientManagement\Interfaces\ClientRepositoryInterface;
+use InvalidArgumentException;
 use RuntimeException;
 
-final class DeactivateClientUseCase
+/**
+ * Use-case деактивации клиента.
+ * Как использовать: вызвать execute() с DeactivateClientRequest.
+ */
+final class DeactivateClientUseCase implements CommandUseCaseInterface
 {
     public function __construct(
         private readonly ClientRepositoryInterface $clientRepository,
         private readonly ClientManagerInterface $clientManager,
     ) {}
 
-    public function execute(DeactivateClientRequest $request): void
+    /**
+     * Деактивирует клиента, если он существует, и сохраняет изменения.
+     */
+    public function execute(InputInterface $input): void
     {
-        $client = $this->clientRepository->getById($request->clientId);
+        if (!$input instanceof DeactivateClientRequest) {
+            throw new InvalidArgumentException('Expected DeactivateClientRequest.');
+        }
+
+        $client = $this->clientRepository->getById($input->clientId);
         if (null === $client) {
             throw new RuntimeException('Client not found');
         }

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\ClientManagement;
 
+use App\Application\ClientManagement\ClientModelView;
 use App\Application\ClientManagement\CreateClientRequest;
 use App\Application\ClientManagement\CreateClientUseCase;
 use App\Presentation\ClientManagement\ClientsView;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
@@ -26,6 +28,9 @@ final readonly class CreateClientController
         try {
             $name = (string) $request->request->get('name', '');
             $clientModelView = $this->createClientUseCase->execute(new CreateClientRequest(name: $name));
+            if (!$clientModelView instanceof ClientModelView) {
+                throw new RuntimeException('Unexpected model view type returned');
+            }
 
             $row = [
                 'id' => $clientModelView->id,

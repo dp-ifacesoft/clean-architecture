@@ -5,11 +5,22 @@ declare(strict_types=1);
 namespace App\Application\ClientManagement;
 
 use App\Application\ClientManagement\Interfaces\ClientPresenterInterface;
+use App\Application\Common\Interfaces\InputInterface;
+use App\Application\Common\Interfaces\OutputInterface;
+use App\Application\Common\Interfaces\QueryUseCaseInterface;
 use App\Domain\ClientManagement\Interfaces\ClientFactoryInterface;
 use App\Domain\ClientManagement\Interfaces\ClientManagerInterface;
+use InvalidArgumentException;
 
-final readonly class CreateClientUseCase
+/**
+ * Use-case создания клиента.
+ * Как использовать: вызвать execute() с CreateClientRequest и получить ClientModelView.
+ */
+final readonly class CreateClientUseCase implements QueryUseCaseInterface
 {
+    /**
+     * Фабрика, менеджер и презентер клиента.
+     */
     public function __construct(
         private readonly ClientFactoryInterface $clientFactory,
         private readonly ClientManagerInterface $clientManager,
@@ -20,9 +31,13 @@ final readonly class CreateClientUseCase
      * Создает клиента через фабрику и сохраняет через менеджер.
      * Использование: передать DTO с именем клиента, на выходе получить модель представления.
      */
-    public function execute(CreateClientRequest $request): ClientModelView
+    public function execute(InputInterface $input): OutputInterface
     {
-        $client = $this->clientFactory->create(name: $request->name);
+        if (!$input instanceof CreateClientRequest) {
+            throw new InvalidArgumentException('Expected CreateClientRequest.');
+        }
+
+        $client = $this->clientFactory->create(name: $input->name);
         $client->save(manager: $this->clientManager);
 
         return $this->clientPresenter->present($client);
