@@ -17,9 +17,9 @@ final class TaskAndWorkLogTest extends TestCase
 {
     public function testCreateTaskAndAssign(): void
     {
-        $task = new TaskEntity('t1', 'cr1', '  Do something  ');
-        $this->assertSame('t1', $task->id());
-        $this->assertSame('cr1', $task->crId());
+        $task = TaskEntity::create(crId: 'cr1', title: '  Do something  ');
+        $this->assertNotEmpty($task->id());
+        $this->assertSame('cr1', $task->crId);
         $this->assertSame('Do something', $task->title());
         $this->assertNull($task->roleAssignmentId());
 
@@ -33,19 +33,31 @@ final class TaskAndWorkLogTest extends TestCase
     public function testEmptyTaskTitleThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        new TaskEntity('t1', 'cr1', '   ');
+        TaskEntity::create(crId: 'cr1', title: '   ');
     }
 
     public function testWorkLogValidation(): void
     {
-        $wl = new WorkLogEntity('wl1', 't1', 'perf1', new DateTimeImmutable('2024-06-02'), 30, '  desc  ');
-        $this->assertSame('wl1', $wl->id());
+        $wl = WorkLogEntity::create(
+            taskId: 't1',
+            performerId: 'perf1',
+            date: new DateTimeImmutable('2024-06-02'),
+            minutesSpent: 30,
+            description: '  desc  '
+        );
+        $this->assertNotEmpty($wl->id());
         $this->assertSame('t1', $wl->taskId());
         $this->assertSame('perf1', $wl->performerId());
         $this->assertSame(30, $wl->minutesSpent());
         $this->assertSame('desc', $wl->description());
 
         $this->expectException(InvalidArgumentException::class);
-        new WorkLogEntity('wl2', 't1', 'perf1', new DateTimeImmutable('2024-06-02'), 0, 'd');
+        WorkLogEntity::create(
+            taskId: 't1',
+            performerId: 'perf1',
+            date: new DateTimeImmutable('2024-06-02'),
+            minutesSpent: 0,
+            description: 'd'
+        );
     }
 }

@@ -5,20 +5,79 @@ declare(strict_types=1);
 namespace App\Domain\IdentityAccess;
 
 use App\Domain\Common\Abstracts\AggregateRoot;
+use App\Domain\IdentityAccess\Interfaces\RoleAssignmentManagerInterface;
+use App\Domain\IdentityAccess\Interfaces\RoleAssignmentRepositoryInterface;
 use InvalidArgumentException;
 
 final class RoleAssignmentEntity extends AggregateRoot
 {
-    public readonly string $crId; // ChangeRequest ID
-    public readonly string $performerId;
-    public readonly string $roleId;
+    private readonly string $crId; // ChangeRequest ID
+    private readonly string $performerId;
+    private readonly string $roleId;
+    private bool $active;
+    private ?RoleAssignmentRepositoryInterface $roleAssignmentRepository = null;
+    private ?RoleAssignmentManagerInterface $roleAssignmentManager = null;
 
-    public function __construct(string $id, string $crId, string $performerId, string $roleId)
+    private function __construct(string $id, string $crId, string $performerId, string $roleId, bool $active = true)
     {
         parent::__construct($id);
         $this->crId = self::assertCrId($crId);
         $this->performerId = self::assertPerformerId($performerId);
         $this->roleId = self::assertRoleId($roleId);
+        $this->active = $active;
+    }
+
+    /**
+     * Создает новый экземпляр назначения роли с внедрением зависимостей.
+     * Используется для создания назначения роли с автоматической настройкой репозитория и менеджера.
+     */
+    public static function create(
+        string $crId,
+        string $performerId,
+        string $roleId,
+        ?RoleAssignmentRepositoryInterface $roleAssignmentRepository = null,
+        ?RoleAssignmentManagerInterface $roleAssignmentManager = null,
+    ): self {
+        $roleAssignment = new self(id: uniqid('role_assignment_', true), crId: $crId, performerId: $performerId, roleId: $roleId);
+        $roleAssignment->setRoleAssignmentRepository($roleAssignmentRepository);
+        $roleAssignment->setRoleAssignmentManager($roleAssignmentManager);
+
+        return $roleAssignment;
+    }
+
+    public function getCrId(): string
+    {
+        return $this->crId;
+    }
+
+    public function getPerformerId(): string
+    {
+        return $this->performerId;
+    }
+
+    public function getRoleId(): string
+    {
+        return $this->roleId;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->active;
+    }
+
+    public function deactivate(): void
+    {
+        $this->active = false;
+    }
+
+    public function activate(): void
+    {
+        $this->active = true;
+    }
+
+    public function save(RoleAssignmentManagerInterface $manager): void
+    {
+        $manager->save($this);
     }
 
     private static function assertCrId(string $crId): string
@@ -49,5 +108,15 @@ final class RoleAssignmentEntity extends AggregateRoot
         }
 
         return $roleId;
+    }
+
+    private function setRoleAssignmentRepository(?RoleAssignmentRepositoryInterface $roleAssignmentRepository): void
+    {
+        $this->roleAssignmentRepository = $roleAssignmentRepository;
+    }
+
+    private function setRoleAssignmentManager(?RoleAssignmentManagerInterface $roleAssignmentManager): void
+    {
+        $this->roleAssignmentManager = $roleAssignmentManager;
     }
 }

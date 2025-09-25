@@ -14,8 +14,6 @@ final class InMemoryTaskFactory implements TaskFactoryInterface
 
     public function create(string $crId, string $title, ?string $roleAssignmentId = null): TaskEntity
     {
-        $id = $this->taskRepository->nextId();
-
-        return new TaskEntity(id: $id, crId: $crId, title: $title, roleAssignmentId: $roleAssignmentId);
+        return TaskEntity::create(crId: $crId, title: $title, roleAssignmentId: $roleAssignmentId);
     }
 }

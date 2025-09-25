@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\IdentityAccess\Interfaces;
 
+use App\Domain\Common\Interfaces\RepositoryInterface;
 use App\Domain\IdentityAccess\RoleAssignmentEntity;
 
-interface RoleAssignmentRepositoryInterface
+interface RoleAssignmentRepositoryInterface extends RepositoryInterface
 {
-    public function nextId(): string;
-
     public function getById(string $id): ?RoleAssignmentEntity;
-
-    public function save(RoleAssignmentEntity $assignment): void;
 }

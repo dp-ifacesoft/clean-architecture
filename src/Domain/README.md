@@ -3,14 +3,15 @@
 Назначение
 - Чистая предметная модель (Entities, Value Objects, Domain Services) и контракты (интерфейсы) репозиториев.
 - Полная независимость от инфраструктуры, фреймворков и транспорта.
+- Следование принципам DDD с богатыми доменными моделями и инкапсуляцией бизнес-логики.
 
 Ограниченные контексты
-- ClientManagement — управление клиентами (Entity: Client; Repository: ClientRepositoryInterface; Сервисы: ClientFactoryInterface, ClientManagerInterface).
-- ProjectManagement — проекты (Entity: Project; Repository: ProjectRepositoryInterface; Сервисы: ProjectFactoryInterface, ProjectManagerInterface).
-- ChangeRequests — изменения в проекте (Entity: ChangeRequest; Repository: ChangeRequestRepositoryInterface; Сервисы: ChangeRequestFactoryInterface, ChangeRequestManagerInterface).
-- IdentityAccess — исполнители и роли (Entities: Performer, Role, RoleAssignment; Repositories: PerformerRepositoryInterface, RoleRepositoryInterface, RoleAssignmentRepositoryInterface).
-- Billing — ставки для ролей (Entity: Rate; Repository: RateRepositoryInterface; Общие VO: DateRange).
-- TaskTracking — задачи и записи времени (Entities: Task, WorkLog; Repositories: TaskRepositoryInterface, WorkLogRepositoryInterface; Сервисы: TaskFactoryInterface, TaskManagerInterface, WorkLogFactoryInterface, WorkLogManagerInterface).
+- ClientManagement — управление клиентами (Entity: ClientEntity; Repository: ClientRepositoryInterface; Сервисы: ClientFactoryInterface, ClientManagerInterface).
+- ProjectManagement — проекты клиентов (Entity: ProjectEntity; Repository: ProjectRepositoryInterface; Сервисы: ProjectFactoryInterface, ProjectManagerInterface).
+- ChangeRequests — изменения в проекте (Entity: ChangeRequestEntity; Repository: ChangeRequestRepositoryInterface; Сервисы: ChangeRequestFactoryInterface, ChangeRequestManagerInterface).
+- IdentityAccess — исполнители и роли (Entities: PerformerEntity, RoleEntity, RoleAssignmentEntity; Repositories: PerformerRepositoryInterface, RoleRepositoryInterface, RoleAssignmentRepositoryInterface; Сервисы: PerformerFactoryInterface, PerformerManagerInterface, RoleFactoryInterface, RoleManagerInterface, RoleAssignmentFactoryInterface, RoleAssignmentManagerInterface).
+- Billing — ставки для ролей (Entity: RateEntity; Repository: RateRepositoryInterface; Сервисы: RateFactoryInterface, RateManagerInterface; Общие VO: DateRange).
+- TaskTracking — задачи и записи времени (Entities: TaskEntity, WorkLogEntity; Repositories: TaskRepositoryInterface, WorkLogRepositoryInterface; Сервисы: TaskFactoryInterface, TaskManagerInterface, WorkLogFactoryInterface, WorkLogManagerInterface).
 
 Архитектурные принципы
 - Entities инкапсулируют инварианты и бизнес-правила, изменяют состояние через методы.

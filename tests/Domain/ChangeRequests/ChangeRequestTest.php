@@ -15,29 +15,29 @@ final class ChangeRequestTest extends TestCase
 {
     public function testCreateAndActivation(): void
     {
-        $cr = new ChangeRequestEntity('cr1', 'p1', '  Title  ', '  Desc  ');
-        $this->assertSame('cr1', $cr->id());
+        $cr = ChangeRequestEntity::create(projectId: 'p1', title: '  Title  ', description: '  Desc  ');
+        $this->assertNotEmpty($cr->id());
         $this->assertSame('p1', $cr->projectId);
-        $this->assertSame('Title', $cr->title);
-        $this->assertSame('Desc', $cr->description);
-        $this->assertTrue($cr->active);
+        $this->assertSame('Title', $cr->getTitle());
+        $this->assertSame('Desc', $cr->getDescription());
+        $this->assertTrue($cr->isActive());
 
         $cr->deactivate();
-        $this->assertFalse($cr->active);
+        $this->assertFalse($cr->isActive());
 
         $cr->activate();
-        $this->assertTrue($cr->active);
+        $this->assertTrue($cr->isActive());
     }
 
     public function testEmptyProjectIdThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        new ChangeRequestEntity('cr1', '   ', 'T', 'D');
+        ChangeRequestEntity::create(projectId: '   ', title: 'T', description: 'D');
     }
 
     public function testEmptyTitleThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        new ChangeRequestEntity('cr1', 'p1', '   ', 'D');
+        ChangeRequestEntity::create(projectId: 'p1', title: '   ', description: 'D');
     }
 }

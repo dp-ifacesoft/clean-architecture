@@ -14,8 +14,6 @@ final class InMemoryProjectFactory implements ProjectFactoryInterface
 
     public function create(string $clientId, string $name): ProjectEntity
     {
-        $id = $this->projectRepository->nextId();
-
-        return new ProjectEntity(id: $id, clientId: $clientId, name: $name);
+        return ProjectEntity::create(clientId: $clientId, name: $name);
     }
 }

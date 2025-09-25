@@ -15,8 +15,8 @@ final readonly class ProjectPresenter implements ProjectPresenterInterface
         return new ProjectModelView(
             id: $project->id(),
             clientId: $project->clientId,
-            name: $project->name,
-            active: $project->active,
+            name: $project->getName(),
+            active: $project->isActive(),
         );
     }
 }

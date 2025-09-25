@@ -14,8 +14,6 @@ final class InMemoryChangeRequestFactory implements ChangeRequestFactoryInterfac
 
     public function create(string $projectId, string $title, string $description): ChangeRequestEntity
     {
-        $id = $this->changeRequestRepository->nextId();
-
-        return new ChangeRequestEntity(id: $id, projectId: $projectId, title: $title, description: $description);
+        return ChangeRequestEntity::create(projectId: $projectId, title: $title, description: $description);
     }
 }

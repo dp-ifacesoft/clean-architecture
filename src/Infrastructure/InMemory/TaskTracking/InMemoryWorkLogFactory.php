@@ -15,10 +15,7 @@ final class InMemoryWorkLogFactory implements WorkLogFactoryInterface
 
     public function create(string $taskId, string $performerId, DateTimeImmutable $date, int $minutesSpent, string $description): WorkLogEntity
     {
-        $id = $this->workLogRepository->nextId();
-
-        return new WorkLogEntity(
-            id: $id,
+        return WorkLogEntity::create(
             taskId: $taskId,
             performerId: $performerId,
             date: $date,

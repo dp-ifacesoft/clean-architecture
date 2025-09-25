@@ -15,8 +15,8 @@ final class ClientTest extends TestCase
 {
     public function testCreateRenameAndToggleActive(): void
     {
-        $client = new ClientEntity('c1', 'Acme Inc');
-        $this->assertSame('c1', $client->id());
+        $client = ClientEntity::create(name: 'Acme Inc');
+        $this->assertNotEmpty($client->id());
         $this->assertSame('Acme Inc', $client->getName());
         $this->assertTrue($client->isActive());
 
@@ -33,6 +33,6 @@ final class ClientTest extends TestCase
     public function testEmptyNameThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        new ClientEntity('c1', '   ');
+        ClientEntity::create(name: '   ');
     }
 }

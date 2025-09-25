@@ -14,8 +14,6 @@ final class InMemoryClientFactory implements ClientFactoryInterface
 
     public function create(string $name): ClientEntity
     {
-        $id = $this->clientRepository->nextId();
-
-        return new ClientEntity(id: $id, name: $name);
+        return ClientEntity::create(name: $name);
     }
 }

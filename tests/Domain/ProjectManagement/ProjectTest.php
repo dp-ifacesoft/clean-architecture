@@ -15,22 +15,22 @@ final class ProjectTest extends TestCase
 {
     public function testCreateProject(): void
     {
-        $project = new ProjectEntity('p1', 'c1', '  Site  ');
-        $this->assertSame('p1', $project->id());
+        $project = ProjectEntity::create(clientId: 'c1', name: '  Site  ');
+        $this->assertNotEmpty($project->id());
         $this->assertSame('c1', $project->clientId);
-        $this->assertSame('Site', $project->name);
-        $this->assertTrue($project->active);
+        $this->assertSame('Site', $project->getName());
+        $this->assertTrue($project->isActive());
     }
 
     public function testEmptyClientIdThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        new ProjectEntity('p1', '   ', 'Site');
+        ProjectEntity::create(clientId: '   ', name: 'Site');
     }
 
     public function testEmptyNameThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        new ProjectEntity('p1', 'c1', '   ');
+        ProjectEntity::create(clientId: 'c1', name: '   ');
     }
 }

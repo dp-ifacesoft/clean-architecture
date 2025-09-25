@@ -5,26 +5,30 @@ declare(strict_types=1);
 namespace App\Domain\TaskTracking;
 
 use App\Domain\Common\Abstracts\AggregateRoot;
-use App\Domain\TaskTracking\Interfaces\WorkLogFactoryInterface;
 use App\Domain\TaskTracking\Interfaces\WorkLogManagerInterface;
+use App\Domain\TaskTracking\Interfaces\WorkLogRepositoryInterface;
 use DateTimeImmutable;
 use InvalidArgumentException;
 
 final class WorkLogEntity extends AggregateRoot
 {
-    public readonly string $taskId;
-    public readonly string $performerId;
-    public readonly DateTimeImmutable $date; // specific date of work
-    public int $minutesSpent; // minutes spent in the day on the task
-    public string $description;
+    private readonly string $taskId;
+    private readonly string $performerId;
+    private readonly DateTimeImmutable $date; // specific date of work
+    private int $minutesSpent; // minutes spent in the day on the task
+    private string $description;
+    private bool $active;
+    private ?WorkLogRepositoryInterface $workLogRepository = null;
+    private ?WorkLogManagerInterface $workLogManager = null;
 
-    public function __construct(
+    private function __construct(
         string $id,
         string $taskId,
         string $performerId,
         DateTimeImmutable $date,
         int $minutesSpent,
-        string $description
+        string $description,
+        bool $active = true
     ) {
         parent::__construct($id);
         $this->taskId = self::assertTaskId($taskId);
@@ -32,11 +36,64 @@ final class WorkLogEntity extends AggregateRoot
         $this->date = $date;
         $this->changeTime($minutesSpent);
         $this->describe($description);
+        $this->active = $active;
     }
 
-    public static function create(WorkLogFactoryInterface $factory, string $taskId, string $performerId, DateTimeImmutable $date, int $minutesSpent, string $description): self
+    /**
+     * Создает новый экземпляр записи работы с внедрением зависимостей.
+     * Используется для создания записи времени с автоматической настройкой репозитория и менеджера.
+     */
+    public static function create(
+        string $taskId,
+        string $performerId,
+        DateTimeImmutable $date,
+        int $minutesSpent,
+        string $description,
+        ?WorkLogRepositoryInterface $workLogRepository = null,
+        ?WorkLogManagerInterface $workLogManager = null,
+    ): self {
+        $workLog = new self(
+            id: uniqid('worklog_', true),
+            taskId: $taskId,
+            performerId: $performerId,
+            date: $date,
+            minutesSpent: $minutesSpent,
+            description: $description
+        );
+        $workLog->setWorkLogRepository($workLogRepository);
+        $workLog->setWorkLogManager($workLogManager);
+
+        return $workLog;
+    }
+
+    public function getTaskId(): string
     {
-        return $factory->create(taskId: $taskId, performerId: $performerId, date: $date, minutesSpent: $minutesSpent, description: $description);
+        return $this->taskId;
+    }
+
+    public function getPerformerId(): string
+    {
+        return $this->performerId;
+    }
+
+    public function getDate(): DateTimeImmutable
+    {
+        return $this->date;
+    }
+
+    public function getMinutesSpent(): int
+    {
+        return $this->minutesSpent;
+    }
+
+    public function getDescription(): string
+    {
+        return $this->description;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->active;
     }
 
     public function changeTime(int $minutesSpent): void
@@ -50,6 +107,16 @@ final class WorkLogEntity extends AggregateRoot
     public function describe(string $description): void
     {
         $this->description = trim($description);
+    }
+
+    public function deactivate(): void
+    {
+        $this->active = false;
+    }
+
+    public function activate(): void
+    {
+        $this->active = true;
     }
 
     public function save(WorkLogManagerInterface $manager): void
@@ -96,5 +163,15 @@ final class WorkLogEntity extends AggregateRoot
         }
 
         return $performerId;
+    }
+
+    private function setWorkLogRepository(?WorkLogRepositoryInterface $workLogRepository): void
+    {
+        $this->workLogRepository = $workLogRepository;
+    }
+
+    private function setWorkLogManager(?WorkLogManagerInterface $workLogManager): void
+    {
+        $this->workLogManager = $workLogManager;
     }
 }

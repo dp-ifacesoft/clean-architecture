@@ -5,36 +5,47 @@ declare(strict_types=1);
 namespace App\Domain\TaskTracking;
 
 use App\Domain\Common\Abstracts\AggregateRoot;
-use App\Domain\TaskTracking\Interfaces\TaskFactoryInterface;
 use App\Domain\TaskTracking\Interfaces\TaskManagerInterface;
+use App\Domain\TaskTracking\Interfaces\TaskRepositoryInterface;
 use InvalidArgumentException;
 
 final class TaskEntity extends AggregateRoot
 {
     public readonly string $crId;
-    public string $title;
-    public ?string $roleAssignmentId; // Optional: task may be created before assignment
+    private string $title;
+    private ?string $roleAssignmentId;
+    private ?TaskRepositoryInterface $taskRepository = null;
+    private ?TaskManagerInterface $taskManager = null;
 
-    public function __construct(string $id, string $crId, string $title, ?string $roleAssignmentId = null)
+    private function __construct(string $id, string $crId, string $title, ?string $roleAssignmentId = null)
     {
         parent::__construct($id);
         $this->crId = self::assertCrId($crId);
-        $this->rename($title);
+        $this->validateAndSetTitle($title);
         $this->assignTo($roleAssignmentId);
     }
 
-    public static function create(TaskFactoryInterface $factory, string $crId, string $title, ?string $roleAssignmentId = null): self
-    {
-        return $factory->create(crId: $crId, title: $title, roleAssignmentId: $roleAssignmentId);
+    /**
+     * Создает новый экземпляр задачи с внедрением зависимостей.
+     * Используется для создания задачи с автоматической настройкой репозитория и менеджера.
+     */
+    public static function create(
+        string $crId,
+        string $title,
+        ?string $roleAssignmentId = null,
+        ?TaskRepositoryInterface $taskRepository = null,
+        ?TaskManagerInterface $taskManager = null,
+    ): self {
+        $task = new self(id: uniqid('task_', true), crId: $crId, title: $title, roleAssignmentId: $roleAssignmentId);
+        $task->setTaskRepository($taskRepository);
+        $task->setTaskManager($taskManager);
+
+        return $task;
     }
 
     public function rename(string $title): void
     {
-        $title = trim($title);
-        if ('' === $title) {
-            throw new InvalidArgumentException('Task title cannot be empty');
-        }
-        $this->title = $title;
+        $this->validateAndSetTitle($title);
     }
 
     public function assignTo(?string $roleAssignmentId): void
@@ -54,10 +65,6 @@ final class TaskEntity extends AggregateRoot
     }
 
     // Accessors required by tests (compatibility layer)
-    public function crId(): string
-    {
-        return $this->crId;
-    }
 
     public function title(): string
     {
@@ -69,6 +76,15 @@ final class TaskEntity extends AggregateRoot
         return $this->roleAssignmentId;
     }
 
+    private function validateAndSetTitle(string $title): void
+    {
+        $title = trim($title);
+        if ('' === $title) {
+            throw new InvalidArgumentException('Task title cannot be empty');
+        }
+        $this->title = $title;
+    }
+
     private static function assertCrId(string $crId): string
     {
         $crId = trim($crId);
@@ -77,5 +93,15 @@ final class TaskEntity extends AggregateRoot
         }
 
         return $crId;
+    }
+
+    private function setTaskRepository(?TaskRepositoryInterface $taskRepository): void
+    {
+        $this->taskRepository = $taskRepository;
+    }
+
+    private function setTaskManager(?TaskManagerInterface $taskManager): void
+    {
+        $this->taskManager = $taskManager;
     }
 }
