@@ -70,18 +70,6 @@
 - **Редактирование** - изменение существующих данных сущности
 - **Деактивация** - "мягкое" удаление сущности (установка флага неактивности)
 
-Навигация по документации
-- Гайдлайны проекта:
-  - .junie/guidelines.md
-  - .junie/conventions.md
-  - .junie/php.md
-  - .junie/tooling.md
-- О слоях:
-  - src/Domain/README.md — доменная модель и принципы
-  - src/Application/README.md — use-cases и DTO
-  - src/Infrastructure/README.md — интеграции и хранилища
-  - src/Presentation/README.md — интерфейсы и валидация
-
 Инструменты разработки
 - Единая команда (в контейнере): docker compose run --rm ca-app bash bin/run
   - Последовательно выполнит: composer install (если нужно), composer update, php-cs-fixer (dry-run), phpstan, deptrac, phpunit

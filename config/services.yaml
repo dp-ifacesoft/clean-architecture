@@ -22,6 +22,10 @@ services:
     App\Infrastructure\:
         resource: '../src/Infrastructure/'
 
+    App\Infrastructure\Common\ModelViewListener:
+        tags:
+            - { name: 'kernel.event_listener', event: 'kernel.view', method: '__invoke' }
+
     # Repositories - InMemory implementations
     App\Domain\ClientManagement\Interfaces\ClientRepositoryInterface:
         class: App\Infrastructure\InMemory\ClientManagement\InMemoryClientRepository
