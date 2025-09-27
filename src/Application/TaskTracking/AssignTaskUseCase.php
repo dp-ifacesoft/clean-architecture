@@ -12,8 +12,10 @@ final class AssignTaskUseCase
 {
     public function __construct(
         private readonly TaskRepositoryInterface $taskRepository,
-        private readonly TaskManagerInterface $taskManager,
-    ) {}
+        private readonly TaskManagerInterface    $taskManager,
+    )
+    {
+    }
 
     public function execute(AssignTaskRequest $request): void
     {

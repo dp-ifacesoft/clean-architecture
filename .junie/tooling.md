@@ -5,7 +5,7 @@
 ### bin/run - Единая команда проверки
 Выполняет все проверки качества кода последовательно:
 ```bash
-docker compose run --rm ca-app bash bin/run
+docker compose run ca-app bash bin/run
 ```
 
 Этапы выполнения:
@@ -21,31 +21,31 @@ docker compose run --rm ca-app bash bin/run
 #### Composer
 ```bash
 # Установка зависимостей
-docker compose run --rm ca-app composer install
+docker compose run ca-app composer install
 
 # Обновление зависимостей
-docker compose run --rm ca-app composer update
+docker compose run ca-app composer update
 ```
 
 #### PHP-CS-Fixer
 ```bash
 # Проверка стиля кода (без исправления)
-docker compose run --rm ca-app bash bin/run cs:check
+docker compose run ca-app bash bin/run cs:check
 
 # Исправление стиля кода
-docker compose run --rm ca-app bash bin/run cs:fix
+docker compose run ca-app bash bin/run cs:fix
 
 # Прямой вызов
-docker compose run --rm ca-app ./vendor/bin/php-cs-fixer fix --dry-run --diff --config=.php-cs-fixer.dist.php
+docker compose run ca-app ./vendor/bin/php-cs-fixer fix --dry-run --diff --config=.php-cs-fixer.dist.php
 ```
 
 #### PHPStan - Статический анализ
 ```bash
 # Через bin/run
-docker compose run --rm ca-app bash bin/run stan
+docker compose run ca-app bash bin/run stan
 
 # Прямой вызов
-docker compose run --rm ca-app ./vendor/bin/phpstan analyse -c phpstan.neon.dist
+docker compose run ca-app ./vendor/bin/phpstan analyse -c phpstan.neon.dist
 ```
 
 Уровень анализа: **9** (максимальный)
@@ -54,10 +54,10 @@ docker compose run --rm ca-app ./vendor/bin/phpstan analyse -c phpstan.neon.dist
 #### Deptrac - Контроль архитектурных зависимостей
 ```bash
 # Через bin/run
-docker compose run --rm ca-app bash bin/run deptrac
+docker compose run ca-app bash bin/run deptrac
 
 # Прямой вызов
-docker compose run --rm ca-app ./vendor/bin/deptrac --config-file=deptrac.yaml
+docker compose run ca-app ./vendor/bin/deptrac --config-file=deptrac.yaml
 ```
 
 Проверяет соблюдение правил Clean Architecture:
@@ -69,13 +69,13 @@ docker compose run --rm ca-app ./vendor/bin/deptrac --config-file=deptrac.yaml
 #### PHPUnit - Модульное тестирование
 ```bash
 # Через bin/run
-docker compose run --rm ca-app bash bin/run phpunit
+docker compose run ca-app bash bin/run phpunit
 
 # Прямой вызов
-docker compose run --rm ca-app ./vendor/bin/phpunit
+docker compose run ca-app ./vendor/bin/phpunit
 
 # Через composer
-docker compose run --rm ca-app composer test
+docker compose run ca-app composer test
 ```
 
 ## Docker среда разработки
@@ -109,7 +109,7 @@ docker compose exec -u user ca-app [команда]
 docker compose exec -u user ca-app bash
 
 # Одноразовый запуск команды
-docker compose run --rm ca-app [команда]
+docker compose run ca-app [команда]
 ```
 
 ### Структура Docker

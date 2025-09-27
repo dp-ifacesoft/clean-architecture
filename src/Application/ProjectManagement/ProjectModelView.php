@@ -10,6 +10,8 @@ final readonly class ProjectModelView
         public string $id,
         public string $clientId,
         public string $name,
-        public bool $active,
-    ) {}
+        public bool   $active,
+    )
+    {
+    }
 }

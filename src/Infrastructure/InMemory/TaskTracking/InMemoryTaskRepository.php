@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Infrastructure\InMemory\TaskTracking;
 
 use App\Domain\TaskTracking\Interfaces\TaskRepositoryInterface;
-use App\Domain\TaskTracking\TaskEntity;
+use App\Domain\TaskTracking\Task;
 
 final class InMemoryTaskRepository implements TaskRepositoryInterface
 {
-    /** @var array<string, TaskEntity> */
+    /** @var array<string, Task> */
     private array $items = [];
 
     public function nextId(): string
@@ -17,12 +17,12 @@ final class InMemoryTaskRepository implements TaskRepositoryInterface
         return bin2hex(random_bytes(16));
     }
 
-    public function getById(string $id): ?TaskEntity
+    public function getById(string $id): ?Task
     {
         return $this->items[$id] ?? null;
     }
 
-    public function save(TaskEntity $task): void
+    public function save(Task $task): void
     {
         $this->items[$task->id()] = $task;
     }

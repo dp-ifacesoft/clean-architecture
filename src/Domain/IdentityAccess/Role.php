@@ -9,7 +9,7 @@ use App\Domain\IdentityAccess\Interfaces\RoleManagerInterface;
 use App\Domain\IdentityAccess\Interfaces\RoleRepositoryInterface;
 use InvalidArgumentException;
 
-final class RoleEntity extends AggregateRoot
+final class Role extends AggregateRoot
 {
     private string $name;
     private bool $active;
@@ -23,20 +23,40 @@ final class RoleEntity extends AggregateRoot
         $this->active = $active;
     }
 
+    private function validateAndSetName(string $name): void
+    {
+        $name = trim($name);
+        if ('' === $name) {
+            throw new InvalidArgumentException('Role name cannot be empty');
+        }
+        $this->name = $name;
+    }
+
     /**
      * Создает новый экземпляр роли с внедрением зависимостей.
      * Используется для создания роли с автоматической настройкой репозитория и менеджера.
      */
     public static function create(
-        string $name,
+        string                   $name,
         ?RoleRepositoryInterface $roleRepository = null,
-        ?RoleManagerInterface $roleManager = null,
-    ): self {
+        ?RoleManagerInterface    $roleManager = null,
+    ): self
+    {
         $role = new self(id: uniqid('role_', true), name: $name);
         $role->setRoleRepository($roleRepository);
         $role->setRoleManager($roleManager);
 
         return $role;
+    }
+
+    private function setRoleRepository(?RoleRepositoryInterface $roleRepository): void
+    {
+        $this->roleRepository = $roleRepository;
+    }
+
+    private function setRoleManager(?RoleManagerInterface $roleManager): void
+    {
+        $this->roleManager = $roleManager;
     }
 
     public function id(): string
@@ -72,24 +92,5 @@ final class RoleEntity extends AggregateRoot
     public function save(RoleManagerInterface $manager): void
     {
         $manager->save($this);
-    }
-
-    private function validateAndSetName(string $name): void
-    {
-        $name = trim($name);
-        if ('' === $name) {
-            throw new InvalidArgumentException('Role name cannot be empty');
-        }
-        $this->name = $name;
-    }
-
-    private function setRoleRepository(?RoleRepositoryInterface $roleRepository): void
-    {
-        $this->roleRepository = $roleRepository;
-    }
-
-    private function setRoleManager(?RoleManagerInterface $roleManager): void
-    {
-        $this->roleManager = $roleManager;
     }
 }

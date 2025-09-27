@@ -9,5 +9,7 @@ final readonly class RewriteChangeRequestDescriptionRequest
     public function __construct(
         public string $changeRequestId,
         public string $description,
-    ) {}
+    )
+    {
+    }
 }

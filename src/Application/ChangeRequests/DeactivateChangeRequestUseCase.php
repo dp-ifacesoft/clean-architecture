@@ -12,8 +12,10 @@ final class DeactivateChangeRequestUseCase
 {
     public function __construct(
         private readonly ChangeRequestRepositoryInterface $changeRequestRepository,
-        private readonly ChangeRequestManagerInterface $changeRequestManager,
-    ) {}
+        private readonly ChangeRequestManagerInterface    $changeRequestManager,
+    )
+    {
+    }
 
     public function execute(DeactivateChangeRequestRequest $request): void
     {

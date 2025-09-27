@@ -9,7 +9,7 @@ use App\Domain\IdentityAccess\Interfaces\RoleAssignmentManagerInterface;
 use App\Domain\IdentityAccess\Interfaces\RoleAssignmentRepositoryInterface;
 use InvalidArgumentException;
 
-final class RoleAssignmentEntity extends AggregateRoot
+final class RoleAssignment extends AggregateRoot
 {
     private readonly string $crId; // ChangeRequest ID
     private readonly string $performerId;
@@ -27,22 +27,63 @@ final class RoleAssignmentEntity extends AggregateRoot
         $this->active = $active;
     }
 
+    private static function assertCrId(string $crId): string
+    {
+        $crId = trim($crId);
+        if ('' === $crId) {
+            throw new InvalidArgumentException('CR ID is required');
+        }
+
+        return $crId;
+    }
+
+    private static function assertPerformerId(string $performerId): string
+    {
+        $performerId = trim($performerId);
+        if ('' === $performerId) {
+            throw new InvalidArgumentException('Performer ID is required');
+        }
+
+        return $performerId;
+    }
+
+    private static function assertRoleId(string $roleId): string
+    {
+        $roleId = trim($roleId);
+        if ('' === $roleId) {
+            throw new InvalidArgumentException('Role ID is required');
+        }
+
+        return $roleId;
+    }
+
     /**
      * Создает новый экземпляр назначения роли с внедрением зависимостей.
      * Используется для создания назначения роли с автоматической настройкой репозитория и менеджера.
      */
     public static function create(
-        string $crId,
-        string $performerId,
-        string $roleId,
+        string                             $crId,
+        string                             $performerId,
+        string                             $roleId,
         ?RoleAssignmentRepositoryInterface $roleAssignmentRepository = null,
-        ?RoleAssignmentManagerInterface $roleAssignmentManager = null,
-    ): self {
+        ?RoleAssignmentManagerInterface    $roleAssignmentManager = null,
+    ): self
+    {
         $roleAssignment = new self(id: uniqid('role_assignment_', true), crId: $crId, performerId: $performerId, roleId: $roleId);
         $roleAssignment->setRoleAssignmentRepository($roleAssignmentRepository);
         $roleAssignment->setRoleAssignmentManager($roleAssignmentManager);
 
         return $roleAssignment;
+    }
+
+    private function setRoleAssignmentRepository(?RoleAssignmentRepositoryInterface $roleAssignmentRepository): void
+    {
+        $this->roleAssignmentRepository = $roleAssignmentRepository;
+    }
+
+    private function setRoleAssignmentManager(?RoleAssignmentManagerInterface $roleAssignmentManager): void
+    {
+        $this->roleAssignmentManager = $roleAssignmentManager;
     }
 
     public function getCrId(): string
@@ -78,45 +119,5 @@ final class RoleAssignmentEntity extends AggregateRoot
     public function save(RoleAssignmentManagerInterface $manager): void
     {
         $manager->save($this);
-    }
-
-    private static function assertCrId(string $crId): string
-    {
-        $crId = trim($crId);
-        if ('' === $crId) {
-            throw new InvalidArgumentException('CR ID is required');
-        }
-
-        return $crId;
-    }
-
-    private static function assertPerformerId(string $performerId): string
-    {
-        $performerId = trim($performerId);
-        if ('' === $performerId) {
-            throw new InvalidArgumentException('Performer ID is required');
-        }
-
-        return $performerId;
-    }
-
-    private static function assertRoleId(string $roleId): string
-    {
-        $roleId = trim($roleId);
-        if ('' === $roleId) {
-            throw new InvalidArgumentException('Role ID is required');
-        }
-
-        return $roleId;
-    }
-
-    private function setRoleAssignmentRepository(?RoleAssignmentRepositoryInterface $roleAssignmentRepository): void
-    {
-        $this->roleAssignmentRepository = $roleAssignmentRepository;
-    }
-
-    private function setRoleAssignmentManager(?RoleAssignmentManagerInterface $roleAssignmentManager): void
-    {
-        $this->roleAssignmentManager = $roleAssignmentManager;
     }
 }

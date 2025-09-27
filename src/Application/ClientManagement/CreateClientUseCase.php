@@ -22,10 +22,12 @@ final readonly class CreateClientUseCase implements QueryUseCaseInterface
      * Фабрика, менеджер и презентер клиента.
      */
     public function __construct(
-        private readonly ClientFactoryInterface $clientFactory,
-        private readonly ClientManagerInterface $clientManager,
+        private readonly ClientFactoryInterface   $clientFactory,
+        private readonly ClientManagerInterface   $clientManager,
         private readonly ClientPresenterInterface $clientPresenter,
-    ) {}
+    )
+    {
+    }
 
     /**
      * Создает клиента через фабрику и сохраняет через менеджер.

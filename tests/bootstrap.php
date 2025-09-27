@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Symfony\Component\Dotenv\Dotenv;
 
-require dirname(__DIR__).'/vendor/autoload.php';
+require dirname(__DIR__) . '/vendor/autoload.php';
 
 $projectDir = dirname(__DIR__);
-$envFile = $projectDir.'/.env';
-$testEnvFile = $projectDir.'/.env.test';
+$envFile = $projectDir . '/.env';
+$testEnvFile = $projectDir . '/.env.test';
 
 if (is_file($envFile)) {
     // Загружаем основную конфигурацию окружения, Dotenv сам подхватит *.local.php и соответствующие файлы по APP_ENV

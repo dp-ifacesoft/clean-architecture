@@ -8,5 +8,7 @@ final readonly class DeactivateChangeRequestRequest
 {
     public function __construct(
         public string $changeRequestId,
-    ) {}
+    )
+    {
+    }
 }

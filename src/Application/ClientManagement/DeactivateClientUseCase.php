@@ -19,8 +19,10 @@ final class DeactivateClientUseCase implements CommandUseCaseInterface
 {
     public function __construct(
         private readonly ClientRepositoryInterface $clientRepository,
-        private readonly ClientManagerInterface $clientManager,
-    ) {}
+        private readonly ClientManagerInterface    $clientManager,
+    )
+    {
+    }
 
     /**
      * Деактивирует клиента, если он существует, и сохраняет изменения.

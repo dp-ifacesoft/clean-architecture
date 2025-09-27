@@ -12,8 +12,10 @@ final class RenameClientUseCase
 {
     public function __construct(
         private readonly ClientRepositoryInterface $clientRepository,
-        private readonly ClientManagerInterface $clientManager,
-    ) {}
+        private readonly ClientManagerInterface    $clientManager,
+    )
+    {
+    }
 
     public function execute(RenameClientRequest $request): void
     {

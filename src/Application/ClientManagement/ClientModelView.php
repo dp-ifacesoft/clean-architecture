@@ -20,6 +20,8 @@ final readonly class ClientModelView implements OutputInterface
         /** Имя клиента. */
         public string $name,
         /** Флаг активности клиента. */
-        public bool $active,
-    ) {}
+        public bool   $active,
+    )
+    {
+    }
 }

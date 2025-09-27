@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Infrastructure\InMemory\TaskTracking;
 
 use App\Domain\TaskTracking\Interfaces\WorkLogRepositoryInterface;
-use App\Domain\TaskTracking\WorkLogEntity;
+use App\Domain\TaskTracking\WorkLog;
 
 final class InMemoryWorkLogRepository implements WorkLogRepositoryInterface
 {
-    /** @var array<string, WorkLogEntity> */
+    /** @var array<string, WorkLog> */
     private array $items = [];
 
     public function nextId(): string
@@ -17,12 +17,12 @@ final class InMemoryWorkLogRepository implements WorkLogRepositoryInterface
         return bin2hex(random_bytes(16));
     }
 
-    public function getById(string $id): ?WorkLogEntity
+    public function getById(string $id): ?WorkLog
     {
         return $this->items[$id] ?? null;
     }
 
-    public function save(WorkLogEntity $workLog): void
+    public function save(WorkLog $workLog): void
     {
         $this->items[$workLog->id()] = $workLog;
     }

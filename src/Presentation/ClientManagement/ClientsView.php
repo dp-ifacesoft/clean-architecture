@@ -18,21 +18,21 @@ final class ClientsView
     {
         $msg = '';
         if (isset($model['error'])) {
-            $msg = '<p class="err">'.htmlspecialchars($model['error']).'</p>';
+            $msg = '<p class="err">' . htmlspecialchars($model['error']) . '</p>';
         } elseif (isset($model['updated'])) {
-            $msg = '<p class="ok">'.htmlspecialchars($model['updated']).'</p>';
+            $msg = '<p class="ok">' . htmlspecialchars($model['updated']) . '</p>';
         } elseif (isset($model['created'])) {
             $c = $model['created'];
-            $msg = '<p class="ok">Created client #'.htmlspecialchars($c['id']).' — '.htmlspecialchars($c['name']).'</p>';
+            $msg = '<p class="ok">Created client #' . htmlspecialchars($c['id']) . ' — ' . htmlspecialchars($c['name']) . '</p>';
         }
 
         $recentRows = '';
         foreach ($model['recent'] ?? [] as $c) {
             $recentRows .= '<tr>'
-                .'<td>'.htmlspecialchars($c['id']).'</td>'
-                .'<td>'.htmlspecialchars($c['name']).'</td>'
-                .'<td>'.($c['active'] ? 'yes' : 'no').'</td>'
-                .'</tr>';
+                . '<td>' . htmlspecialchars($c['id']) . '</td>'
+                . '<td>' . htmlspecialchars($c['name']) . '</td>'
+                . '<td>' . ($c['active'] ? 'yes' : 'no') . '</td>'
+                . '</tr>';
         }
         if ('' === $recentRows) {
             $recentRows = '<tr><td colspan="3"><i>No recent clients yet</i></td></tr>';

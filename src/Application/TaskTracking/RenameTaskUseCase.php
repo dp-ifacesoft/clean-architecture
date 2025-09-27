@@ -12,8 +12,10 @@ final class RenameTaskUseCase
 {
     public function __construct(
         private readonly TaskRepositoryInterface $taskRepository,
-        private readonly TaskManagerInterface $taskManager,
-    ) {}
+        private readonly TaskManagerInterface    $taskManager,
+    )
+    {
+    }
 
     public function execute(RenameTaskRequest $request): void
     {

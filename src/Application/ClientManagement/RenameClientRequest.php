@@ -17,5 +17,7 @@ final readonly class RenameClientRequest implements InputInterface
         public string $clientId,
         /** Новое имя клиента. */
         public string $name,
-    ) {}
+    )
+    {
+    }
 }

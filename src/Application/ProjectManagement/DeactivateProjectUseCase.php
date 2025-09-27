@@ -12,8 +12,10 @@ final class DeactivateProjectUseCase
 {
     public function __construct(
         private readonly ProjectRepositoryInterface $projectRepository,
-        private readonly ProjectManagerInterface $projectManager,
-    ) {}
+        private readonly ProjectManagerInterface    $projectManager,
+    )
+    {
+    }
 
     public function execute(DeactivateProjectRequest $request): void
     {

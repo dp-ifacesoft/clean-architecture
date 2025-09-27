@@ -6,20 +6,22 @@ namespace App\Application\TaskTracking;
 
 use App\Domain\TaskTracking\Interfaces\WorkLogFactoryInterface;
 use App\Domain\TaskTracking\Interfaces\WorkLogManagerInterface;
-use App\Domain\TaskTracking\WorkLogEntity;
+use App\Domain\TaskTracking\WorkLog;
 
 final class CreateWorkLogUseCase
 {
     public function __construct(
         private readonly WorkLogFactoryInterface $workLogFactory,
         private readonly WorkLogManagerInterface $workLogManager,
-    ) {}
+    )
+    {
+    }
 
     /**
      * Создает запись WorkLog через фабрику и сохраняет через менеджер.
      * Использование: передать DTO с данными записи, вернется доменная сущность WorkLog.
      */
-    public function execute(CreateWorkLogRequest $request): WorkLogEntity
+    public function execute(CreateWorkLogRequest $request): WorkLog
     {
         $workLog = $this->workLogFactory->create(
             taskId: $request->taskId,

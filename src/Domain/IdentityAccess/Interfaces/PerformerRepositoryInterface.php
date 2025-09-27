@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\IdentityAccess\Interfaces;
 
 use App\Domain\Common\Interfaces\RepositoryInterface;
-use App\Domain\IdentityAccess\PerformerEntity;
+use App\Domain\IdentityAccess\Performer;
 
 interface PerformerRepositoryInterface extends RepositoryInterface
 {
-    public function getById(string $id): ?PerformerEntity;
+    public function getById(string $id): ?Performer;
 }

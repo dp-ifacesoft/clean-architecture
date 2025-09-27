@@ -11,10 +11,12 @@ use App\Domain\ProjectManagement\Interfaces\ProjectManagerInterface;
 final readonly class CreateProjectUseCase
 {
     public function __construct(
-        private readonly ProjectFactoryInterface $projectFactory,
-        private readonly ProjectManagerInterface $projectManager,
+        private readonly ProjectFactoryInterface   $projectFactory,
+        private readonly ProjectManagerInterface   $projectManager,
         private readonly ProjectPresenterInterface $projectPresenter,
-    ) {}
+    )
+    {
+    }
 
     /**
      * Создает проект через фабрику и сохраняет его через менеджер.

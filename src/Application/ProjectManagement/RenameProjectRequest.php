@@ -9,5 +9,7 @@ final readonly class RenameProjectRequest
     public function __construct(
         public string $projectId,
         public string $name,
-    ) {}
+    )
+    {
+    }
 }

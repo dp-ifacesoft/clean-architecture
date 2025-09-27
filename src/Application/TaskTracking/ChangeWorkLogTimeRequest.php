@@ -8,6 +8,8 @@ final readonly class ChangeWorkLogTimeRequest
 {
     public function __construct(
         public string $workLogId,
-        public int $minutesSpent,
-    ) {}
+        public int    $minutesSpent,
+    )
+    {
+    }
 }

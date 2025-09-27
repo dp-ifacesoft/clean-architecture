@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\IdentityAccess\Interfaces;
 
 use App\Domain\Common\Interfaces\RepositoryInterface;
-use App\Domain\IdentityAccess\RoleAssignmentEntity;
+use App\Domain\IdentityAccess\RoleAssignment;
 
 interface RoleAssignmentRepositoryInterface extends RepositoryInterface
 {
-    public function getById(string $id): ?RoleAssignmentEntity;
+    public function getById(string $id): ?RoleAssignment;
 }

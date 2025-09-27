@@ -43,16 +43,6 @@ final class Client
     ) {
     }
 
-    // Статический метод создания
-    public static function create(
-        ClientId $id,
-        ClientName $name,
-        ClientRepositoryInterface $clientRepository = null,
-        ClientManagerInterface $clientManager = null,
-    ): self {
-        return new self(id: $id, name: $name);
-    }
-
     // Геттеры для доступа к свойствам
     public function id(): ClientId
     {
@@ -69,12 +59,13 @@ final class Client
         return $this->isActive;
     }
 
-    // Бизнес-методы
+    // Бизнес-правило
     public function rename(ClientName $newName): void
     {
         $this->name = $newName;
     }
 
+    // Бизнес-правило
     public function deactivate(): void
     {
         $this->isActive = false;
@@ -105,11 +96,9 @@ interface ClientRepositoryInterface extends RepositoryInterface
 ### Именованные параметры
 ```php
 // Всегда используем именованные параметры
-$client = Client::create(
+$client = $this->clientFactory->create(
     id: $clientId,
-    name: $clientName,
-    clientRepository: $this->clientRepository,
-    clientManager: $this->clientManager,
+    name: $clientName
 );
 
 // В вызовах методов

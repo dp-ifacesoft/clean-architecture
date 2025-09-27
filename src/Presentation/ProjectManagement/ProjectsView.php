@@ -18,22 +18,22 @@ final class ProjectsView
     {
         $msg = '';
         if (isset($model['error'])) {
-            $msg = '<p class="err">'.htmlspecialchars($model['error']).'</p>';
+            $msg = '<p class="err">' . htmlspecialchars($model['error']) . '</p>';
         } elseif (isset($model['updated'])) {
-            $msg = '<p class="ok">'.htmlspecialchars($model['updated']).'</p>';
+            $msg = '<p class="ok">' . htmlspecialchars($model['updated']) . '</p>';
         } elseif (isset($model['created'])) {
             $p = $model['created'];
-            $msg = '<p class="ok">Created project #'.htmlspecialchars($p['id']).' — '.htmlspecialchars($p['name']).'</p>';
+            $msg = '<p class="ok">Created project #' . htmlspecialchars($p['id']) . ' — ' . htmlspecialchars($p['name']) . '</p>';
         }
 
         $recentRows = '';
         foreach ($model['recent'] ?? [] as $p) {
             $recentRows .= '<tr>'
-                .'<td>'.htmlspecialchars($p['id']).'</td>'
-                .'<td>'.htmlspecialchars($p['clientId']).'</td>'
-                .'<td>'.htmlspecialchars($p['name']).'</td>'
-                .'<td>'.($p['active'] ? 'yes' : 'no').'</td>'
-                .'</tr>';
+                . '<td>' . htmlspecialchars($p['id']) . '</td>'
+                . '<td>' . htmlspecialchars($p['clientId']) . '</td>'
+                . '<td>' . htmlspecialchars($p['name']) . '</td>'
+                . '<td>' . ($p['active'] ? 'yes' : 'no') . '</td>'
+                . '</tr>';
         }
         if ('' === $recentRows) {
             $recentRows = '<tr><td colspan="4"><i>No recent projects yet</i></td></tr>';

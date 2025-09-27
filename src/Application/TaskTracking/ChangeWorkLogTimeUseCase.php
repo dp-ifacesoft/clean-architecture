@@ -12,8 +12,10 @@ final class ChangeWorkLogTimeUseCase
 {
     public function __construct(
         private readonly WorkLogRepositoryInterface $workLogRepository,
-        private readonly WorkLogManagerInterface $workLogManager,
-    ) {}
+        private readonly WorkLogManagerInterface    $workLogManager,
+    )
+    {
+    }
 
     public function execute(ChangeWorkLogTimeRequest $request): void
     {

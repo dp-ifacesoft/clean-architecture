@@ -9,7 +9,7 @@ use App\Domain\ChangeRequests\Interfaces\ChangeRequestRepositoryInterface;
 use App\Domain\Common\Abstracts\AggregateRoot;
 use InvalidArgumentException;
 
-final class ChangeRequestEntity extends AggregateRoot
+final class ChangeRequest extends AggregateRoot
 {
     public readonly string $projectId;
     private string $title;
@@ -27,22 +27,57 @@ final class ChangeRequestEntity extends AggregateRoot
         $this->active = $active;
     }
 
+    private static function assertProjectId(string $projectId): string
+    {
+        $projectId = trim($projectId);
+        if ('' === $projectId) {
+            throw new InvalidArgumentException('Project ID is required');
+        }
+
+        return $projectId;
+    }
+
+    private function validateAndSetTitle(string $title): void
+    {
+        $title = trim($title);
+        if ('' === $title) {
+            throw new InvalidArgumentException('Title cannot be empty');
+        }
+        $this->title = $title;
+    }
+
+    public function rewriteDescription(string $description): void
+    {
+        $this->description = trim($description);
+    }
+
     /**
      * Создает новый экземпляр запроса на изменение с внедрением зависимостей.
      * Используется для создания CR с автоматической настройкой репозитория и менеджера.
      */
     public static function create(
-        string $projectId,
-        string $title,
-        string $description,
+        string                            $projectId,
+        string                            $title,
+        string                            $description,
         ?ChangeRequestRepositoryInterface $changeRequestRepository = null,
-        ?ChangeRequestManagerInterface $changeRequestManager = null,
-    ): self {
+        ?ChangeRequestManagerInterface    $changeRequestManager = null,
+    ): self
+    {
         $changeRequest = new self(id: uniqid('cr_', true), projectId: $projectId, title: $title, description: $description);
         $changeRequest->setChangeRequestRepository($changeRequestRepository);
         $changeRequest->setChangeRequestManager($changeRequestManager);
 
         return $changeRequest;
+    }
+
+    private function setChangeRequestRepository(?ChangeRequestRepositoryInterface $changeRequestRepository): void
+    {
+        $this->changeRequestRepository = $changeRequestRepository;
+    }
+
+    private function setChangeRequestManager(?ChangeRequestManagerInterface $changeRequestManager): void
+    {
+        $this->changeRequestManager = $changeRequestManager;
     }
 
     /**
@@ -81,11 +116,6 @@ final class ChangeRequestEntity extends AggregateRoot
         $this->validateAndSetTitle($title);
     }
 
-    public function rewriteDescription(string $description): void
-    {
-        $this->description = trim($description);
-    }
-
     public function deactivate(): void
     {
         $this->active = false;
@@ -99,34 +129,5 @@ final class ChangeRequestEntity extends AggregateRoot
     public function save(ChangeRequestManagerInterface $manager): void
     {
         $manager->save($this);
-    }
-
-    private function validateAndSetTitle(string $title): void
-    {
-        $title = trim($title);
-        if ('' === $title) {
-            throw new InvalidArgumentException('Title cannot be empty');
-        }
-        $this->title = $title;
-    }
-
-    private static function assertProjectId(string $projectId): string
-    {
-        $projectId = trim($projectId);
-        if ('' === $projectId) {
-            throw new InvalidArgumentException('Project ID is required');
-        }
-
-        return $projectId;
-    }
-
-    private function setChangeRequestRepository(?ChangeRequestRepositoryInterface $changeRequestRepository): void
-    {
-        $this->changeRequestRepository = $changeRequestRepository;
-    }
-
-    private function setChangeRequestManager(?ChangeRequestManagerInterface $changeRequestManager): void
-    {
-        $this->changeRequestManager = $changeRequestManager;
     }
 }

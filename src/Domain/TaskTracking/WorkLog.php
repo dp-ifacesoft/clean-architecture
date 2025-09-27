@@ -10,7 +10,7 @@ use App\Domain\TaskTracking\Interfaces\WorkLogRepositoryInterface;
 use DateTimeImmutable;
 use InvalidArgumentException;
 
-final class WorkLogEntity extends AggregateRoot
+final class WorkLog extends AggregateRoot
 {
     private readonly string $taskId;
     private readonly string $performerId;
@@ -22,14 +22,15 @@ final class WorkLogEntity extends AggregateRoot
     private ?WorkLogManagerInterface $workLogManager = null;
 
     private function __construct(
-        string $id,
-        string $taskId,
-        string $performerId,
+        string            $id,
+        string            $taskId,
+        string            $performerId,
         DateTimeImmutable $date,
-        int $minutesSpent,
-        string $description,
-        bool $active = true
-    ) {
+        int               $minutesSpent,
+        string            $description,
+        bool              $active = true
+    )
+    {
         parent::__construct($id);
         $this->taskId = self::assertTaskId($taskId);
         $this->performerId = self::assertPerformerId($performerId);
@@ -39,19 +40,53 @@ final class WorkLogEntity extends AggregateRoot
         $this->active = $active;
     }
 
+    private static function assertTaskId(string $taskId): string
+    {
+        $taskId = trim($taskId);
+        if ('' === $taskId) {
+            throw new InvalidArgumentException('Task ID is required');
+        }
+
+        return $taskId;
+    }
+
+    private static function assertPerformerId(string $performerId): string
+    {
+        $performerId = trim($performerId);
+        if ('' === $performerId) {
+            throw new InvalidArgumentException('Performer ID is required');
+        }
+
+        return $performerId;
+    }
+
+    public function changeTime(int $minutesSpent): void
+    {
+        if ($minutesSpent <= 0) {
+            throw new InvalidArgumentException('Minutes must be positive');
+        }
+        $this->minutesSpent = $minutesSpent;
+    }
+
+    public function describe(string $description): void
+    {
+        $this->description = trim($description);
+    }
+
     /**
      * Создает новый экземпляр записи работы с внедрением зависимостей.
      * Используется для создания записи времени с автоматической настройкой репозитория и менеджера.
      */
     public static function create(
-        string $taskId,
-        string $performerId,
-        DateTimeImmutable $date,
-        int $minutesSpent,
-        string $description,
+        string                      $taskId,
+        string                      $performerId,
+        DateTimeImmutable           $date,
+        int                         $minutesSpent,
+        string                      $description,
         ?WorkLogRepositoryInterface $workLogRepository = null,
-        ?WorkLogManagerInterface $workLogManager = null,
-    ): self {
+        ?WorkLogManagerInterface    $workLogManager = null,
+    ): self
+    {
         $workLog = new self(
             id: uniqid('worklog_', true),
             taskId: $taskId,
@@ -64,6 +99,16 @@ final class WorkLogEntity extends AggregateRoot
         $workLog->setWorkLogManager($workLogManager);
 
         return $workLog;
+    }
+
+    private function setWorkLogRepository(?WorkLogRepositoryInterface $workLogRepository): void
+    {
+        $this->workLogRepository = $workLogRepository;
+    }
+
+    private function setWorkLogManager(?WorkLogManagerInterface $workLogManager): void
+    {
+        $this->workLogManager = $workLogManager;
     }
 
     public function getTaskId(): string
@@ -91,22 +136,11 @@ final class WorkLogEntity extends AggregateRoot
         return $this->description;
     }
 
+    // Accessors required by tests (compatibility layer)
+
     public function isActive(): bool
     {
         return $this->active;
-    }
-
-    public function changeTime(int $minutesSpent): void
-    {
-        if ($minutesSpent <= 0) {
-            throw new InvalidArgumentException('Minutes must be positive');
-        }
-        $this->minutesSpent = $minutesSpent;
-    }
-
-    public function describe(string $description): void
-    {
-        $this->description = trim($description);
     }
 
     public function deactivate(): void
@@ -124,7 +158,6 @@ final class WorkLogEntity extends AggregateRoot
         $manager->save($this);
     }
 
-    // Accessors required by tests (compatibility layer)
     public function taskId(): string
     {
         return $this->taskId;
@@ -143,35 +176,5 @@ final class WorkLogEntity extends AggregateRoot
     public function description(): string
     {
         return $this->description;
-    }
-
-    private static function assertTaskId(string $taskId): string
-    {
-        $taskId = trim($taskId);
-        if ('' === $taskId) {
-            throw new InvalidArgumentException('Task ID is required');
-        }
-
-        return $taskId;
-    }
-
-    private static function assertPerformerId(string $performerId): string
-    {
-        $performerId = trim($performerId);
-        if ('' === $performerId) {
-            throw new InvalidArgumentException('Performer ID is required');
-        }
-
-        return $performerId;
-    }
-
-    private function setWorkLogRepository(?WorkLogRepositoryInterface $workLogRepository): void
-    {
-        $this->workLogRepository = $workLogRepository;
-    }
-
-    private function setWorkLogManager(?WorkLogManagerInterface $workLogManager): void
-    {
-        $this->workLogManager = $workLogManager;
     }
 }

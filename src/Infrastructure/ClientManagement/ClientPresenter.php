@@ -6,11 +6,11 @@ namespace App\Infrastructure\ClientManagement;
 
 use App\Application\ClientManagement\ClientModelView;
 use App\Application\ClientManagement\Interfaces\ClientPresenterInterface;
-use App\Domain\ClientManagement\ClientEntity;
+use App\Domain\ClientManagement\Client;
 
 final readonly class ClientPresenter implements ClientPresenterInterface
 {
-    public function present(ClientEntity $client): ClientModelView
+    public function present(Client $client): ClientModelView
     {
         return new ClientModelView(
             id: $client->id(),

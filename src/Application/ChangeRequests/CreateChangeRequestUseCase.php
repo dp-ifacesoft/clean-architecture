@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\ChangeRequests;
 
-use App\Domain\ChangeRequests\ChangeRequestEntity;
+use App\Domain\ChangeRequests\ChangeRequest;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestFactoryInterface;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestManagerInterface;
 
@@ -13,13 +13,15 @@ final class CreateChangeRequestUseCase
     public function __construct(
         private readonly ChangeRequestFactoryInterface $changeRequestFactory,
         private readonly ChangeRequestManagerInterface $changeRequestManager,
-    ) {}
+    )
+    {
+    }
 
     /**
      * Создает CR через фабрику и сохраняет через менеджер.
      * Использование: передать DTO с id проекта, заголовком и описанием, вернется доменная сущность.
      */
-    public function execute(CreateChangeRequestRequest $request): ChangeRequestEntity
+    public function execute(CreateChangeRequestRequest $request): ChangeRequest
     {
         $cr = $this->changeRequestFactory->create(
             projectId: $request->projectId,

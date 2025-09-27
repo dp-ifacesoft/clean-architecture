@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Domain\ProjectManagement;
 
-use App\Domain\ProjectManagement\ProjectEntity;
+use App\Domain\ProjectManagement\Project;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
@@ -15,7 +15,7 @@ final class ProjectTest extends TestCase
 {
     public function testCreateProject(): void
     {
-        $project = ProjectEntity::create(clientId: 'c1', name: '  Site  ');
+        $project = Project::create(clientId: 'c1', name: '  Site  ');
         $this->assertNotEmpty($project->id());
         $this->assertSame('c1', $project->clientId);
         $this->assertSame('Site', $project->getName());
@@ -25,12 +25,12 @@ final class ProjectTest extends TestCase
     public function testEmptyClientIdThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        ProjectEntity::create(clientId: '   ', name: 'Site');
+        Project::create(clientId: '   ', name: 'Site');
     }
 
     public function testEmptyNameThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        ProjectEntity::create(clientId: 'c1', name: '   ');
+        Project::create(clientId: 'c1', name: '   ');
     }
 }

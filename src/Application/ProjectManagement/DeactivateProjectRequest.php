@@ -8,5 +8,7 @@ final readonly class DeactivateProjectRequest
 {
     public function __construct(
         public string $projectId,
-    ) {}
+    )
+    {
+    }
 }

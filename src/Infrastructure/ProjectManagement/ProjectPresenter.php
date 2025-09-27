@@ -6,11 +6,11 @@ namespace App\Infrastructure\ProjectManagement;
 
 use App\Application\ProjectManagement\Interfaces\ProjectPresenterInterface;
 use App\Application\ProjectManagement\ProjectModelView;
-use App\Domain\ProjectManagement\ProjectEntity;
+use App\Domain\ProjectManagement\Project;
 
 final readonly class ProjectPresenter implements ProjectPresenterInterface
 {
-    public function present(ProjectEntity $project): ProjectModelView
+    public function present(Project $project): ProjectModelView
     {
         return new ProjectModelView(
             id: $project->id(),

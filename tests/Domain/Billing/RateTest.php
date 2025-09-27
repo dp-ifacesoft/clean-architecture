@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Domain\Billing;
 
-use App\Domain\Billing\RateEntity;
+use App\Domain\Billing\Rate;
 use App\Domain\Common\ValueObject\DateRange;
 use DateTimeImmutable;
 use InvalidArgumentException;
@@ -17,7 +17,7 @@ final class RateTest extends TestCase
 {
     public function testCreateRate(): void
     {
-        $rate = RateEntity::create('role1', 'cr1', 10000, 'usd', $this->period());
+        $rate = Rate::create('role1', 'cr1', 10000, 'usd', $this->period());
         $this->assertNotEmpty($rate->id());
         $this->assertSame('role1', $rate->getRoleId());
         $this->assertSame('cr1', $rate->getCrId());
@@ -27,26 +27,26 @@ final class RateTest extends TestCase
         $this->assertFalse($rate->isActiveOn(new DateTimeImmutable('2025-01-01')));
     }
 
+    private function period(): DateRange
+    {
+        return new DateRange(new DateTimeImmutable('2024-01-01'), new DateTimeImmutable('2024-12-31'));
+    }
+
     public function testInvalidArguments(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        RateEntity::create('' , 'cr1', 10000, 'USD', $this->period());
+        Rate::create('', 'cr1', 10000, 'USD', $this->period());
     }
 
     public function testNegativeAmountThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        RateEntity::create('role1', 'cr1', 0, 'USD', $this->period());
+        Rate::create('role1', 'cr1', 0, 'USD', $this->period());
     }
 
     public function testEmptyCurrencyThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        RateEntity::create('role1', 'cr1', 100, '   ', $this->period());
-    }
-
-    private function period(): DateRange
-    {
-        return new DateRange(new DateTimeImmutable('2024-01-01'), new DateTimeImmutable('2024-12-31'));
+        Rate::create('role1', 'cr1', 100, '   ', $this->period());
     }
 }

@@ -9,7 +9,7 @@ use App\Domain\ProjectManagement\Interfaces\ProjectManagerInterface;
 use App\Domain\ProjectManagement\Interfaces\ProjectRepositoryInterface;
 use InvalidArgumentException;
 
-final class ProjectEntity extends AggregateRoot
+final class Project extends AggregateRoot
 {
     public readonly string $clientId;
     private string $name;
@@ -25,21 +25,51 @@ final class ProjectEntity extends AggregateRoot
         $this->active = $active;
     }
 
+    private static function assertClientId(string $clientId): string
+    {
+        $clientId = trim($clientId);
+        if ('' === $clientId) {
+            throw new InvalidArgumentException('Client ID is required');
+        }
+
+        return $clientId;
+    }
+
+    private function validateAndSetName(string $name): void
+    {
+        $name = trim($name);
+        if ('' === $name) {
+            throw new InvalidArgumentException('Project name cannot be empty');
+        }
+        $this->name = $name;
+    }
+
     /**
      * Создает новый экземпляр проекта с внедрением зависимостей.
      * Используется для создания проекта с автоматической настройкой репозитория и менеджера.
      */
     public static function create(
-        string $clientId,
-        string $name,
+        string                      $clientId,
+        string                      $name,
         ?ProjectRepositoryInterface $projectRepository = null,
-        ?ProjectManagerInterface $projectManager = null,
-    ): self {
+        ?ProjectManagerInterface    $projectManager = null,
+    ): self
+    {
         $project = new self(id: uniqid('project_', true), clientId: $clientId, name: $name);
         $project->setProjectRepository($projectRepository);
         $project->setProjectManager($projectManager);
 
         return $project;
+    }
+
+    private function setProjectRepository(?ProjectRepositoryInterface $projectRepository): void
+    {
+        $this->projectRepository = $projectRepository;
+    }
+
+    private function setProjectManager(?ProjectManagerInterface $projectManager): void
+    {
+        $this->projectManager = $projectManager;
     }
 
     /**
@@ -94,34 +124,5 @@ final class ProjectEntity extends AggregateRoot
     public function save(ProjectManagerInterface $manager): void
     {
         $manager->save($this);
-    }
-
-    private function validateAndSetName(string $name): void
-    {
-        $name = trim($name);
-        if ('' === $name) {
-            throw new InvalidArgumentException('Project name cannot be empty');
-        }
-        $this->name = $name;
-    }
-
-    private static function assertClientId(string $clientId): string
-    {
-        $clientId = trim($clientId);
-        if ('' === $clientId) {
-            throw new InvalidArgumentException('Client ID is required');
-        }
-
-        return $clientId;
-    }
-
-    private function setProjectRepository(?ProjectRepositoryInterface $projectRepository): void
-    {
-        $this->projectRepository = $projectRepository;
-    }
-
-    private function setProjectManager(?ProjectManagerInterface $projectManager): void
-    {
-        $this->projectManager = $projectManager;
     }
 }

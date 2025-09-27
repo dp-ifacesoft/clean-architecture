@@ -9,5 +9,7 @@ final readonly class RenameTaskRequest
     public function __construct(
         public string $taskId,
         public string $title,
-    ) {}
+    )
+    {
+    }
 }

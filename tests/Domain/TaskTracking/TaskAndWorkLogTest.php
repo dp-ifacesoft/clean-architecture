@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Domain\TaskTracking;
 
-use App\Domain\TaskTracking\TaskEntity;
-use App\Domain\TaskTracking\WorkLogEntity;
+use App\Domain\TaskTracking\Task;
+use App\Domain\TaskTracking\WorkLog;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -17,7 +17,7 @@ final class TaskAndWorkLogTest extends TestCase
 {
     public function testCreateTaskAndAssign(): void
     {
-        $task = TaskEntity::create(crId: 'cr1', title: '  Do something  ');
+        $task = Task::create(crId: 'cr1', title: '  Do something  ');
         $this->assertNotEmpty($task->id());
         $this->assertSame('cr1', $task->crId);
         $this->assertSame('Do something', $task->title());
@@ -33,12 +33,12 @@ final class TaskAndWorkLogTest extends TestCase
     public function testEmptyTaskTitleThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        TaskEntity::create(crId: 'cr1', title: '   ');
+        Task::create(crId: 'cr1', title: '   ');
     }
 
     public function testWorkLogValidation(): void
     {
-        $wl = WorkLogEntity::create(
+        $wl = WorkLog::create(
             taskId: 't1',
             performerId: 'perf1',
             date: new DateTimeImmutable('2024-06-02'),
@@ -52,7 +52,7 @@ final class TaskAndWorkLogTest extends TestCase
         $this->assertSame('desc', $wl->description());
 
         $this->expectException(InvalidArgumentException::class);
-        WorkLogEntity::create(
+        WorkLog::create(
             taskId: 't1',
             performerId: 'perf1',
             date: new DateTimeImmutable('2024-06-02'),
