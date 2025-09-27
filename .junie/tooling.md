@@ -11,7 +11,7 @@ docker compose run --rm ca-app bash bin/run
 Этапы выполнения:
 1. `composer install` (если необходимо)
 2. `composer update` - обновление зависимостей
-3. `php-cs-fixer` - проверка стиля кода (dry-run)
+3. `php-cs-fixer` - исправление стиля кода
 4. `phpstan` - статический анализ
 5. `deptrac` - проверка архитектурных зависимостей
 6. `phpunit` - запуск тестов

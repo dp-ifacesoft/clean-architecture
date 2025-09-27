@@ -30,8 +30,8 @@
 Структура слоев (src)
 - Domain — доменная модель, агрегаты, value-объекты, интерфейсы репозиториев. Не зависит от других слоев.
 - Application — сценарии использования (use-cases), оркестрация доменных объектов. Зависит только от Domain.
-- Infrastructure — реализации интерфейсов, доступ к БД/файлам/сетям и пр. Зависит от Application/Domain.
-- Presentation — слой взаимодействия (HTTP/CLI/UI), DTO, валидации. Зависит от Application.
+- Infrastructure — реализации интерфейсов, HTTP контроллеры, доступ к данным. Зависит от Application/Domain.
+- Presentation — представления (Views) для отображения данных в UI. Зависит от Application.
 
 Ограниченные контексты (Bounded Contexts) в доменном слое
 - ClientManagement — управление клиентами.
@@ -81,8 +81,8 @@
 Docker (детали)
 - Сборка контейнеров: docker compose build
 - Приложение (ca-app) собирается из Dockerfile и запускает composer install при старте
-- Nginx (ca-nginx) проксирует /app/public (порт 8080), на данный момент HTTP-слой не реализован
-- Postgres (ca-postgres) и Redis (ca-redis) поднимаются, но хранилища пока не используются демо-кодом
+- Nginx (ca-nginx) проксирует /app/public (порт 8080), HTTP-слой полностью реализован
+- Postgres (ca-postgres) и Redis (ca-redis) поднимаются, но хранилища пока не используются демо-кодом (используются InMemory репозитории)
 
 Реализованный функционал
 - Полностью реализована чистая архитектура с 4 слоями (Domain, Application, Infrastructure, Presentation)
