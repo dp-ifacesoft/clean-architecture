@@ -1,52 +1,238 @@
-Слой Domain
+# Слой Domain
 
-Назначение
+## Назначение
 
-- Чистая предметная модель (Entities, Value Objects, Domain Services) и контракты (интерфейсы) репозиториев.
-- Полная независимость от инфраструктуры, фреймворков и транспорта.
-- Следование принципам DDD с богатыми доменными моделями и инкапсуляцией бизнес-логики.
+- **Чистая предметная модель** - Entities, Value Objects, Domain Services и контракты (интерфейсы) репозиториев
+- **Полная независимость** от инфраструктуры, фреймворков и транспорта
+- **Следование принципам DDD** с богатыми доменными моделями и инкапсуляцией бизнес-логики
+- **Строгая типизация** с использованием Value Objects для всех идентификаторов
 
-Ограниченные контексты
+## Структура слоя
 
-- ClientManagement — управление клиентами (Entity: Client; Repository: ClientRepositoryInterface; Сервисы:
-  ClientFactoryInterface, ClientManagerInterface).
-- ProjectManagement — проекты клиентов (Entity: ProjectEntity; Repository: ProjectRepositoryInterface; Сервисы:
-  ProjectFactoryInterface, ProjectManagerInterface).
-- ChangeRequests — изменения в проекте (Entity: ChangeRequestEntity; Repository: ChangeRequestRepositoryInterface;
-  Сервисы: ChangeRequestFactoryInterface, ChangeRequestManagerInterface).
-- IdentityAccess — исполнители и роли (Entities: PerformerEntity, RoleEntity, RoleAssignmentEntity; Repositories:
-  PerformerRepositoryInterface, RoleRepositoryInterface, RoleAssignmentRepositoryInterface; Сервисы:
-  PerformerFactoryInterface, PerformerManagerInterface, RoleFactoryInterface, RoleManagerInterface,
-  RoleAssignmentFactoryInterface, RoleAssignmentManagerInterface).
-- Billing — ставки для ролей (Entity: RateEntity; Repository: RateRepositoryInterface; Сервисы: RateFactoryInterface,
-  RateManagerInterface; Общие VO: DateRange).
-- TaskTracking — задачи и записи времени (Entities: TaskEntity, WorkLogEntity; Repositories: TaskRepositoryInterface,
-  WorkLogRepositoryInterface; Сервисы: TaskFactoryInterface, TaskManagerInterface, WorkLogFactoryInterface,
-  WorkLogManagerInterface).
+```
+src/Domain/
+├── Common/
+│   ├── Abstracts/
+│   │   └── AggregateRoot.php          # Базовый класс для всех агрегатов
+│   ├── Interfaces/
+│   │   ├── FactoryInterface.php       # Базовый интерфейс фабрик
+│   │   ├── ManagerInterface.php       # Базовый интерфейс менеджеров
+│   │   └── RepositoryInterface.php    # Базовый интерфейс репозиториев
+│   └── ValueObject/
+│       ├── Identifier.php             # Абстрактный класс для идентификаторов
+│       └── DateRange.php              # Value Object для диапазона дат
+├── ClientManagement/                   # Управление клиентами
+├── ProjectManagement/                  # Управление проектами
+├── ChangeRequests/                     # Запросы на изменения
+├── IdentityAccess/                     # Исполнители и роли
+├── Billing/                           # Тарификация и ставки
+└── TaskTracking/                      # Учет времени и задачи
+```
 
-Архитектурные принципы
+## Ограниченные контексты
 
-- Entities инкапсулируют инварианты и бизнес-правила, изменяют состояние через методы.
-- Value Objects иммутабельны, сравнение по значению.
-- Domain Services содержат доменную логику, не подходящую сущностям/VO.
-- Отсутствуют зависимости на I/O и сторонние библиотеки.
-- События домена в демо не используются, но возможны через базовый AggregateRoot.
+### ClientManagement - управление клиентами
+- **Entity**: `Client`
+- **Value Objects**: `ClientId`
+- **Interfaces**:
+  - `ClientRepositoryInterface` - операции чтения
+  - `ClientFactoryInterface` - создание клиентов
+  - `ClientManagerInterface` - операции сохранения
 
-Правила кодирования
+### ProjectManagement - проекты клиентов
+- **Entity**: `Project`
+- **Value Objects**: `ProjectId`
+- **Interfaces**:
+  - `ProjectRepositoryInterface`
+  - `ProjectFactoryInterface`
+  - `ProjectManagerInterface`
 
-- В каждом PHP-файле — declare(strict_types=1).
-- Явные типы аргументов и возвращаемых значений.
-- Исключения домена описывают нарушение инвариантов и бизнес-ошибки; сообщения — предметные, без технических деталей.
+### ChangeRequests - изменения в проекте
+- **Entity**: `ChangeRequest`
+- **Value Objects**: `ChangeRequestId`
+- **Interfaces**:
+  - `ChangeRequestRepositoryInterface`
+  - `ChangeRequestFactoryInterface`
+  - `ChangeRequestManagerInterface`
 
-Репозитории (контракты)
+### IdentityAccess - исполнители и роли
+- **Entities**: `Performer`, `Role`, `RoleAssignment`
+- **Value Objects**: `PerformerId`, `RoleId`, `RoleAssignmentId`
+- **Interfaces**: Репозитории, фабрики и менеджеры для каждой сущности
 
-- Интерфейсы расположены в соответствующих контекстах Domain.
-- Методы договоров не протекают инфраструктурными деталями (никаких ORM-типов, только доменные
-  типы/идентификаторы/коллекции).
-- Возврат nullable/Option при отсутствии сущности; массовые выборки — коллекции/итераторы.
+### Billing - ставки для ролей
+- **Entity**: `Rate`
+- **Value Objects**: `RateId`
+- **Interfaces**:
+  - `RateRepositoryInterface`
+  - `RateFactoryInterface`
+  - `RateManagerInterface`
 
-Инварианты и примеры
+### TaskTracking - задачи и записи времени
+- **Entities**: `Task`, `WorkLog`
+- **Value Objects**: `TaskId`, `WorkLogId`
+- **Interfaces**: Репозитории, фабрики и менеджеры для каждой сущности
 
-- Client/Project/ChangeRequest могут быть деактивированы — состояние хранится в сущности, а команды на изменение
-  проверяют допустимость.
-- WorkLog хранит время работы за день/период; изменять можно только временем и описанием согласно политикам.
+## Архитектурные принципы
+
+### CQRS (Command Query Responsibility Segregation)
+- **Query операции** - через `*RepositoryInterface` (только чтение)
+- **Command операции** - через `*ManagerInterface` (только запись)
+- **Создание сущностей** - через `*FactoryInterface`
+
+### Value Objects
+- **Идентификаторы** - все сущности используют Value Objects для идентификаторов
+- **Иммутабельность** - все Value Objects являются `readonly`
+- **Валидация** - валидация в конструкторах Value Objects
+
+### Богатые доменные модели
+- **Прямой доступ к свойствам** - без методов-геттеров (`$entity->property`)
+- **Инкапсуляция бизнес-логики** - методы для операций над сущностью
+- **Readonly классы** - все сущности являются `final readonly class`
+
+## Ключевые особенности
+
+### Структура сущностей
+```php
+final readonly class Client extends AggregateRoot
+{
+    public string $name;
+    public bool $active;
+
+    public function __construct(ClientId $id, string $name, bool $active = true)
+    {
+        parent::__construct($id);
+        $this->validateAndSetName($name);
+        $this->active = $active;
+    }
+
+    public function rename(string $name): void
+    {
+        $this->validateAndSetName($name);
+    }
+
+    public function deactivate(): void
+    {
+        $this->active = false;
+    }
+}
+```
+
+### Value Objects для идентификаторов
+```php
+final readonly class ClientId extends Identifier
+{
+    protected function validate(string $value): void
+    {
+        $value = trim($value);
+        if ('' === $value) {
+            throw new InvalidArgumentException('Client ID cannot be empty');
+        }
+        if (!str_starts_with($value, 'client_')) {
+            throw new InvalidArgumentException('Client ID must start with "client_"');
+        }
+    }
+}
+```
+
+### Интерфейсы CQRS
+```php
+// Query операции
+interface ClientRepositoryInterface extends RepositoryInterface
+{
+    public function getById(ClientId $id): ?Client;
+}
+
+// Command операции
+interface ClientManagerInterface extends ManagerInterface
+{
+    public function save(Client $client): void;
+}
+
+// Создание сущностей
+interface ClientFactoryInterface extends FactoryInterface
+{
+    public function create(ClientId $id, string $name): Client;
+}
+```
+
+## Правила кодирования
+
+### Общие правила
+- **Строгая типизация** - `declare(strict_types=1)` в каждом файле
+- **Readonly классы** - все сущности являются `final readonly class`
+- **Прямой доступ к свойствам** - без методов-геттеров
+- **Именованные параметры** - в вызовах методов
+
+### Валидация
+- **Value Objects** - содержат всю валидацию для своих данных
+- **Сущности** - содержат валидацию для своих инвариантов
+- **Исключения** - доменные исключения с предметными сообщениями
+
+### Зависимости
+- **Нет зависимостей** на инфраструктуру, фреймворки или внешние библиотеки
+- **Только доменные типы** - в интерфейсах репозиториев и менеджеров
+
+## Инварианты и бизнес-правила
+
+### Client
+- Имя клиента не может быть пустым
+- Клиент может быть активирован/деактивирован
+
+### Project
+- Название проекта не может быть пустым
+- Проект связан с клиентом через `ClientId`
+
+### ChangeRequest
+- Заголовок CR не может быть пустым
+- CR связан с проектом через `ProjectId`
+
+### Task
+- Заголовок задачи не может быть пустым
+- Задача связана с CR через `ChangeRequestId`
+
+### WorkLog
+- Время работы должно быть положительным
+- Запись связана с задачей через `TaskId` и исполнителем через `PerformerId`
+
+### Rate
+- Ставка должна быть положительной
+- Валюта должна быть указана
+- Ставка связана с ролью через `RoleId` и CR через `ChangeRequestId`
+
+## Примеры использования
+
+### Создание сущности через фабрику
+```php
+$client = $this->clientFactory->create(
+    id: new ClientId('client_123'),
+    name: 'Test Client'
+);
+```
+
+### Получение сущности через репозиторий
+```php
+$client = $this->clientRepository->getById(new ClientId('client_123'));
+if ($client) {
+    echo $client->name; // Прямой доступ к свойству
+}
+```
+
+### Сохранение сущности через менеджер
+```php
+$this->clientManager->save(client: $client);
+```
+
+### Бизнес-операции
+```php
+$client->rename('New Client Name');
+$client->deactivate();
+```
+
+## Преимущества подхода
+
+1. **Типобезопасность** - использование Value Objects для всех идентификаторов
+2. **Простота** - прямой доступ к свойствам без избыточных геттеров
+3. **Чистота** - полное разделение команд и запросов (CQRS)
+4. **Тестируемость** - независимость от инфраструктуры
+5. **Поддержка DDD** - богатые доменные модели с инкапсулированной бизнес-логикой
