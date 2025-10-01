@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Domain\ClientManagement;
 
 use App\Domain\ClientManagement\Client;
+use App\Domain\ClientManagement\ClientId;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
@@ -15,8 +16,9 @@ final class ClientTest extends TestCase
 {
     public function testCreateRenameAndToggleActive(): void
     {
-        $client = Client::create(name: 'Acme Inc');
-        $this->assertNotEmpty($client->id());
+        $clientId = new ClientId('client_test-id');
+        $client = new Client(id: $clientId, name: 'Acme Inc');
+        $this->assertSame('client_test-id', $client->id->value);
         $this->assertSame('Acme Inc', $client->getName());
         $this->assertTrue($client->isActive());
 
@@ -33,6 +35,7 @@ final class ClientTest extends TestCase
     public function testEmptyNameThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        Client::create(name: '   ');
+        $clientId = new ClientId('client_test-id');
+        new Client(id: $clientId, name: '   ');
     }
 }

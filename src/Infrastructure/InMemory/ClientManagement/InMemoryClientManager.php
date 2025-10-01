@@ -9,9 +9,7 @@ use App\Domain\ClientManagement\Interfaces\ClientManagerInterface;
 
 final class InMemoryClientManager implements ClientManagerInterface
 {
-    public function __construct(private readonly InMemoryClientRepository $clientRepository)
-    {
-    }
+    public function __construct(private readonly InMemoryClientRepository $clientRepository) {}
 
     /**
      * Сохраняет клиента в хранилище InMemory через конкретный репозиторий.

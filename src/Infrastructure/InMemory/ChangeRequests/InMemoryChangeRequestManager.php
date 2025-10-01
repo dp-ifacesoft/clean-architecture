@@ -9,9 +9,7 @@ use App\Domain\ChangeRequests\Interfaces\ChangeRequestManagerInterface;
 
 final class InMemoryChangeRequestManager implements ChangeRequestManagerInterface
 {
-    public function __construct(private readonly InMemoryChangeRequestRepository $changeRequestRepository)
-    {
-    }
+    public function __construct(private readonly InMemoryChangeRequestRepository $changeRequestRepository) {}
 
     /**
      * Сохраняет CR в хранилище InMemory через конкретный репозиторий.

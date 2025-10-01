@@ -13,9 +13,7 @@ final class CreateTaskUseCase
     public function __construct(
         private readonly TaskFactoryInterface $taskFactory,
         private readonly TaskManagerInterface $taskManager,
-    )
-    {
-    }
+    ) {}
 
     /**
      * Создает задачу через фабрику и сохраняет через менеджер.

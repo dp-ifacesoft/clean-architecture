@@ -10,7 +10,5 @@ final readonly class CreateChangeRequestRequest
         public string $projectId,
         public string $title,
         public string $description,
-    )
-    {
-    }
+    ) {}
 }

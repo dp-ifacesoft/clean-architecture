@@ -13,9 +13,7 @@ final class CreateWorkLogUseCase
     public function __construct(
         private readonly WorkLogFactoryInterface $workLogFactory,
         private readonly WorkLogManagerInterface $workLogManager,
-    )
-    {
-    }
+    ) {}
 
     /**
      * Создает запись WorkLog через фабрику и сохраняет через менеджер.

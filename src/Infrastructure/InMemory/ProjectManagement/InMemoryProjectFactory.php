@@ -7,15 +7,14 @@ namespace App\Infrastructure\InMemory\ProjectManagement;
 use App\Domain\ProjectManagement\Interfaces\ProjectFactoryInterface;
 use App\Domain\ProjectManagement\Interfaces\ProjectRepositoryInterface;
 use App\Domain\ProjectManagement\Project;
+use App\Domain\ProjectManagement\ProjectId;
 
 final class InMemoryProjectFactory implements ProjectFactoryInterface
 {
-    public function __construct(private readonly ProjectRepositoryInterface $projectRepository)
-    {
-    }
+    public function __construct(private readonly ProjectRepositoryInterface $projectRepository) {}
 
-    public function create(string $clientId, string $name): Project
+    public function create(ProjectId $id, string $clientId, string $name): Project
     {
-        return Project::create(clientId: $clientId, name: $name);
+        return new Project(id: $id, clientId: $clientId, name: $name);
     }
 }

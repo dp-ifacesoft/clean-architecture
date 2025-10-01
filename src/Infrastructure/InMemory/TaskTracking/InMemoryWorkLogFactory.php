@@ -11,9 +11,7 @@ use DateTimeImmutable;
 
 final class InMemoryWorkLogFactory implements WorkLogFactoryInterface
 {
-    public function __construct(private readonly WorkLogRepositoryInterface $workLogRepository)
-    {
-    }
+    public function __construct(private readonly WorkLogRepositoryInterface $workLogRepository) {}
 
     public function create(string $taskId, string $performerId, DateTimeImmutable $date, int $minutesSpent, string $description): WorkLog
     {

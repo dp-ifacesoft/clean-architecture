@@ -9,7 +9,5 @@ final readonly class RenameChangeRequestRequest
     public function __construct(
         public string $changeRequestId,
         public string $title,
-    )
-    {
-    }
+    ) {}
 }

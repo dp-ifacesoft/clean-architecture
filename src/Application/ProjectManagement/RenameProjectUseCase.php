@@ -12,10 +12,8 @@ final class RenameProjectUseCase
 {
     public function __construct(
         private readonly ProjectRepositoryInterface $projectRepository,
-        private readonly ProjectManagerInterface    $projectManager,
-    )
-    {
-    }
+        private readonly ProjectManagerInterface $projectManager,
+    ) {}
 
     public function execute(RenameProjectRequest $request): void
     {

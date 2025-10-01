@@ -9,9 +9,7 @@ use App\Domain\TaskTracking\Task;
 
 final class InMemoryTaskManager implements TaskManagerInterface
 {
-    public function __construct(private readonly InMemoryTaskRepository $taskRepository)
-    {
-    }
+    public function __construct(private readonly InMemoryTaskRepository $taskRepository) {}
 
     /**
      * Сохраняет задачу в хранилище InMemory через конкретный репозиторий.

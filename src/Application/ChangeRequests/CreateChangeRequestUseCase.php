@@ -13,9 +13,7 @@ final class CreateChangeRequestUseCase
     public function __construct(
         private readonly ChangeRequestFactoryInterface $changeRequestFactory,
         private readonly ChangeRequestManagerInterface $changeRequestManager,
-    )
-    {
-    }
+    ) {}
 
     /**
      * Создает CR через фабрику и сохраняет через менеджер.

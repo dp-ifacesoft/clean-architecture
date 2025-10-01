@@ -9,7 +9,5 @@ final readonly class DescribeWorkLogRequest
     public function __construct(
         public string $workLogId,
         public string $description,
-    )
-    {
-    }
+    ) {}
 }

@@ -9,5 +9,5 @@ use App\Domain\Common\Interfaces\FactoryInterface;
 
 interface ChangeRequestFactoryInterface extends FactoryInterface
 {
-    public function create(string $projectId, string $title, string $description): ChangeRequest;
+    public function create(ChangeRequestId $id, string $projectId, string $title, string $description): ChangeRequest;
 }

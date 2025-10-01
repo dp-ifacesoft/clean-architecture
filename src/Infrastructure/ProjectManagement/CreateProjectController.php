@@ -12,26 +12,20 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Throwable;
-use function array_slice;
-use function is_array;
-use function is_bool;
-use function is_string;
 
 #[Route('/projects/create', name: 'projects_create', methods: ['POST'])]
 final readonly class CreateProjectController
 {
     public function __construct(
         private CreateProjectUseCase $createProjectUseCase,
-        private ProjectsView         $projectsView,
-    )
-    {
-    }
+        private ProjectsView $projectsView,
+    ) {}
 
     public function __invoke(Request $request, SessionInterface $session): Response
     {
         try {
-            $clientId = (string)$request->request->get('clientId', '');
-            $name = (string)$request->request->get('name', '');
+            $clientId = (string) $request->request->get('clientId', '');
+            $name = (string) $request->request->get('name', '');
             $projectModelView = $this->createProjectUseCase->execute(new CreateProjectRequest(clientId: $clientId, name: $name));
 
             $row = [
@@ -44,7 +38,7 @@ final readonly class CreateProjectController
             // Update recent projects
             $recent = $this->getRecentProjects($session);
             array_unshift($recent, $row);
-            $recent = array_slice($recent, 0, 10);
+            $recent = \array_slice($recent, 0, 10);
             $session->set('recent.projects', $recent);
 
             $content = $this->projectsView->render([
@@ -68,17 +62,17 @@ final readonly class CreateProjectController
     private function getRecentProjects(SessionInterface $session): array
     {
         $recent = $session->get('recent.projects', []);
-        if (!is_array($recent)) {
+        if (!\is_array($recent)) {
             return [];
         }
 
         return array_values(array_filter($recent, static function ($item): bool {
-            return is_array($item)
+            return \is_array($item)
                 && isset($item['id'], $item['clientId'], $item['name'], $item['active'])
-                && is_string($item['id'])
-                && is_string($item['clientId'])
-                && is_string($item['name'])
-                && is_bool($item['active']);
+                && \is_string($item['id'])
+                && \is_string($item['clientId'])
+                && \is_string($item['name'])
+                && \is_bool($item['active']);
         }));
     }
 }

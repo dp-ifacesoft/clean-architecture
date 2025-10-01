@@ -7,43 +7,16 @@ namespace App\Domain\ClientManagement;
 use App\Domain\Common\Abstracts\AggregateRoot;
 use InvalidArgumentException;
 
-final class Client extends AggregateRoot
+final readonly class Client extends AggregateRoot
 {
-    private string $name;
-    private bool $active;
+    public string $name;
+    public bool $active;
 
-    private function __construct(string $id, string $name, bool $active = true)
+    public function __construct(ClientId $id, string $name, bool $active = true)
     {
         parent::__construct($id);
         $this->validateAndSetName($name);
         $this->active = $active;
-    }
-
-    private function validateAndSetName(string $name): void
-    {
-        $name = trim($name);
-        if ('' === $name) {
-            throw new InvalidArgumentException('Client name cannot be empty');
-        }
-        $this->name = $name;
-    }
-
-    /**
-     * Возвращает имя клиента.
-     * Используется для получения текущего имени клиента в системе.
-     */
-    public function getName(): string
-    {
-        return $this->name;
-    }
-
-    /**
-     * Проверяет, активен ли клиент.
-     * Возвращает true, если клиент активен и может участвовать в проектах.
-     */
-    public function isActive(): bool
-    {
-        return $this->active;
     }
 
     /**
@@ -73,4 +46,12 @@ final class Client extends AggregateRoot
         $this->active = true;
     }
 
+    private function validateAndSetName(string $name): void
+    {
+        $name = trim($name);
+        if ('' === $name) {
+            throw new InvalidArgumentException('Client name cannot be empty');
+        }
+        $this->name = $name;
+    }
 }

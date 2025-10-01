@@ -12,8 +12,7 @@ final readonly class DateRange
     public function __construct(
         public DateTimeImmutable $start,
         public DateTimeImmutable $end,
-    )
-    {
+    ) {
         if ($end < $start) {
             throw new InvalidArgumentException('End date must not be earlier than start date');
         }

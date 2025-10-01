@@ -17,7 +17,5 @@ final readonly class DeactivateClientRequest implements InputInterface
      */
     public function __construct(
         public string $clientId,
-    )
-    {
-    }
+    ) {}
 }

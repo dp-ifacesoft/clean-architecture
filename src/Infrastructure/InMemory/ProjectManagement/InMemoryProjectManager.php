@@ -9,9 +9,7 @@ use App\Domain\ProjectManagement\Project;
 
 final class InMemoryProjectManager implements ProjectManagerInterface
 {
-    public function __construct(private readonly InMemoryProjectRepository $projectRepository)
-    {
-    }
+    public function __construct(private readonly InMemoryProjectRepository $projectRepository) {}
 
     /**
      * Сохраняет проект в хранилище InMemory через конкретный репозиторий.

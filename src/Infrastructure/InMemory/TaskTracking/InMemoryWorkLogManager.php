@@ -9,9 +9,7 @@ use App\Domain\TaskTracking\WorkLog;
 
 final class InMemoryWorkLogManager implements WorkLogManagerInterface
 {
-    public function __construct(private readonly InMemoryWorkLogRepository $workLogRepository)
-    {
-    }
+    public function __construct(private readonly InMemoryWorkLogRepository $workLogRepository) {}
 
     /**
      * Сохраняет запись о работе в хранилище InMemory через конкретный репозиторий.

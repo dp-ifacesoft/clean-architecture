@@ -4,90 +4,22 @@ declare(strict_types=1);
 
 namespace App\Domain\ProjectManagement;
 
+use App\Domain\ClientManagement\ClientId;
 use App\Domain\Common\Abstracts\AggregateRoot;
-use App\Domain\ProjectManagement\Interfaces\ProjectManagerInterface;
-use App\Domain\ProjectManagement\Interfaces\ProjectRepositoryInterface;
 use InvalidArgumentException;
 
-final class Project extends AggregateRoot
+final readonly class Project extends AggregateRoot
 {
-    public readonly string $clientId;
-    private string $name;
-    private bool $active;
-    private ?ProjectRepositoryInterface $projectRepository = null;
-    private ?ProjectManagerInterface $projectManager = null;
+    public ClientId $clientId;
+    public string $name;
+    public bool $active;
 
-    private function __construct(string $id, string $clientId, string $name, bool $active = true)
+    public function __construct(ProjectId $id, ClientId $clientId, string $name, bool $active = true)
     {
         parent::__construct($id);
-        $this->clientId = self::assertClientId($clientId);
+        $this->clientId = $clientId;
         $this->validateAndSetName($name);
         $this->active = $active;
-    }
-
-    private static function assertClientId(string $clientId): string
-    {
-        $clientId = trim($clientId);
-        if ('' === $clientId) {
-            throw new InvalidArgumentException('Client ID is required');
-        }
-
-        return $clientId;
-    }
-
-    private function validateAndSetName(string $name): void
-    {
-        $name = trim($name);
-        if ('' === $name) {
-            throw new InvalidArgumentException('Project name cannot be empty');
-        }
-        $this->name = $name;
-    }
-
-    /**
-     * Создает новый экземпляр проекта с внедрением зависимостей.
-     * Используется для создания проекта с автоматической настройкой репозитория и менеджера.
-     */
-    public static function create(
-        string                      $clientId,
-        string                      $name,
-        ?ProjectRepositoryInterface $projectRepository = null,
-        ?ProjectManagerInterface    $projectManager = null,
-    ): self
-    {
-        $project = new self(id: uniqid('project_', true), clientId: $clientId, name: $name);
-        $project->setProjectRepository($projectRepository);
-        $project->setProjectManager($projectManager);
-
-        return $project;
-    }
-
-    private function setProjectRepository(?ProjectRepositoryInterface $projectRepository): void
-    {
-        $this->projectRepository = $projectRepository;
-    }
-
-    private function setProjectManager(?ProjectManagerInterface $projectManager): void
-    {
-        $this->projectManager = $projectManager;
-    }
-
-    /**
-     * Возвращает название проекта.
-     * Используется для получения текущего названия проекта в системе.
-     */
-    public function getName(): string
-    {
-        return $this->name;
-    }
-
-    /**
-     * Проверяет, активен ли проект.
-     * Возвращает true, если проект активен и может принимать новые задачи.
-     */
-    public function isActive(): bool
-    {
-        return $this->active;
     }
 
     /**
@@ -117,12 +49,12 @@ final class Project extends AggregateRoot
         $this->active = true;
     }
 
-    /**
-     * Сохраняет проект через менеджер.
-     * Делегирует операцию сохранения проекта переданному менеджеру для персистентности.
-     */
-    public function save(ProjectManagerInterface $manager): void
+    private function validateAndSetName(string $name): void
     {
-        $manager->save($this);
+        $name = trim($name);
+        if ('' === $name) {
+            throw new InvalidArgumentException('Project name cannot be empty');
+        }
+        $this->name = $name;
     }
 }

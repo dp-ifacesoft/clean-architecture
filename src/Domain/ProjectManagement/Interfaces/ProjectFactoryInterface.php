@@ -9,5 +9,5 @@ use App\Domain\ProjectManagement\Project;
 
 interface ProjectFactoryInterface extends FactoryInterface
 {
-    public function create(string $clientId, string $name): Project;
+    public function create(ProjectId $id, string $clientId, string $name): Project;
 }

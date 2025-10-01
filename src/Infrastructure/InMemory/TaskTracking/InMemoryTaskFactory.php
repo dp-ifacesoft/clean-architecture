@@ -10,9 +10,7 @@ use App\Domain\TaskTracking\Task;
 
 final class InMemoryTaskFactory implements TaskFactoryInterface
 {
-    public function __construct(private readonly TaskRepositoryInterface $taskRepository)
-    {
-    }
+    public function __construct(private readonly TaskRepositoryInterface $taskRepository) {}
 
     public function create(string $crId, string $title, ?string $roleAssignmentId = null): Task
     {

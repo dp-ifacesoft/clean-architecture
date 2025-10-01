@@ -27,11 +27,6 @@ final class RateTest extends TestCase
         $this->assertFalse($rate->isActiveOn(new DateTimeImmutable('2025-01-01')));
     }
 
-    private function period(): DateRange
-    {
-        return new DateRange(new DateTimeImmutable('2024-01-01'), new DateTimeImmutable('2024-12-31'));
-    }
-
     public function testInvalidArguments(): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -48,5 +43,10 @@ final class RateTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         Rate::create('role1', 'cr1', 100, '   ', $this->period());
+    }
+
+    private function period(): DateRange
+    {
+        return new DateRange(new DateTimeImmutable('2024-01-01'), new DateTimeImmutable('2024-12-31'));
     }
 }

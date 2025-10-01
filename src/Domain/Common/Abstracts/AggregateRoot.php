@@ -4,14 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Common\Abstracts;
 
-abstract class AggregateRoot
-{
-    public function __construct(protected readonly string $id)
-    {
-    }
+use App\Domain\Common\ValueObject\Identifier;
 
-    public function id(): string
-    {
-        return $this->id;
-    }
+abstract readonly class AggregateRoot
+{
+    public function __construct(protected Identifier $id) {}
 }

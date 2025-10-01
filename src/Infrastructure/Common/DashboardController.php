@@ -13,9 +13,7 @@ final readonly class DashboardController
 {
     public function __construct(
         private LayoutView $layoutView,
-    )
-    {
-    }
+    ) {}
 
     public function __invoke(): Response
     {

@@ -17,7 +17,5 @@ final readonly class CreateClientRequest implements InputInterface
      */
     public function __construct(
         public string $name,
-    )
-    {
-    }
+    ) {}
 }
