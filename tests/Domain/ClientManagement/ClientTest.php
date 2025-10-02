@@ -6,6 +6,7 @@ namespace App\Tests\Domain\ClientManagement;
 
 use App\Domain\ClientManagement\Client;
 use App\Domain\ClientManagement\ClientId;
+use App\Domain\ClientManagement\ClientName;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
@@ -17,25 +18,26 @@ final class ClientTest extends TestCase
     public function testCreateRenameAndToggleActive(): void
     {
         $clientId = new ClientId('client_test-id');
-        $client = new Client(id: $clientId, name: 'Acme Inc');
+        $client = new Client(id: $clientId, name: new ClientName('Acme Inc'));
         $this->assertSame('client_test-id', $client->id->value);
-        $this->assertSame('Acme Inc', $client->getName());
-        $this->assertTrue($client->isActive());
+        $this->assertSame('Acme Inc', $client->name->value);
+        $this->assertTrue($client->active);
 
-        $client->rename('New Name');
-        $this->assertSame('New Name', $client->getName());
+        $renamedClient = $client->rename(new ClientName('New Name'));
+        $this->assertSame('New Name', $renamedClient->name->value);
+        $this->assertSame('client_test-id', $renamedClient->id->value);
 
-        $client->deactivate();
-        $this->assertFalse($client->isActive());
+        $deactivatedClient = $renamedClient->deactivate();
+        $this->assertFalse($deactivatedClient->active);
 
-        $client->activate();
-        $this->assertTrue($client->isActive());
+        $reactivatedClient = $deactivatedClient->activate();
+        $this->assertTrue($reactivatedClient->active);
     }
 
     public function testEmptyNameThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $clientId = new ClientId('client_test-id');
-        new Client(id: $clientId, name: '   ');
+        new Client(id: $clientId, name: new ClientName('   '));
     }
 }

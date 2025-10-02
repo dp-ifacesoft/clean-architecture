@@ -24,6 +24,6 @@ final class InMemoryRateRepository implements RateRepositoryInterface
 
     public function save(Rate $rate): void
     {
-        $this->items[$rate->id()] = $rate;
+        $this->items[$rate->id->value] = $rate;
     }
 }

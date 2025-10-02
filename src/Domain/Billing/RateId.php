@@ -7,7 +7,7 @@ namespace App\Domain\Billing;
 use App\Domain\Common\ValueObject\Identifier;
 use InvalidArgumentException;
 
-final class RateId extends Identifier
+final readonly class RateId extends Identifier
 {
     protected function validate(string $value): void
     {

@@ -6,39 +6,56 @@ namespace App\Domain\TaskTracking;
 
 use App\Domain\ChangeRequests\ChangeRequestId;
 use App\Domain\Common\Abstracts\AggregateRoot;
+use App\Domain\Common\ValueObject\Identifier;
 use App\Domain\IdentityAccess\RoleAssignmentId;
-use InvalidArgumentException;
 
+/**
+ * Сущность Задачи.
+ */
 final readonly class Task extends AggregateRoot
 {
-    public ChangeRequestId $crId;
-    public string $title;
-    public ?RoleAssignmentId $roleAssignmentId;
+    public function __construct(
+        Identifier $id,
 
-    public function __construct(TaskId $id, ChangeRequestId $crId, string $title, ?RoleAssignmentId $roleAssignmentId = null)
-    {
-        parent::__construct($id);
-        $this->crId = $crId;
-        $this->validateAndSetTitle($title);
-        $this->assignTo($roleAssignmentId);
+        /** @param ChangeRequestId $crId Идентификатор CR, к которому относится задача. */
+        public ChangeRequestId $crId,
+
+        /** @param TaskTitle $title Заголовок задачи. */
+        public TaskTitle $title,
+
+        /** @param ?RoleAssignmentId $roleAssignmentId Идентификатор назначения роли исполнителя для задачи (может отсутствовать). */
+        public ?RoleAssignmentId $roleAssignmentId = null
+    ) {
+        parent::__construct(id: $id);
     }
 
-    public function assignTo(?RoleAssignmentId $roleAssignmentId): void
+    /**
+     * Назначает задачу конкретному исполнителю/роли.
+     * Возвращает новый экземпляр задачи с измененным назначением.
+     * Как использовать: $newTask = $task->assignTo($roleAssignmentId);.
+     */
+    public function assignTo(?RoleAssignmentId $roleAssignmentId): self
     {
-        $this->roleAssignmentId = $roleAssignmentId;
+        return new self(
+            id: $this->id,
+            crId: $this->crId,
+            title: $this->title,
+            roleAssignmentId: $roleAssignmentId
+        );
     }
 
-    public function rename(string $title): void
+    /**
+     * Переименовывает задачу.
+     * Возвращает новый экземпляр задачи с измененным заголовком.
+     * Как использовать: $newTask = $task->rename(new TaskTitle('Новый заголовок'));.
+     */
+    public function rename(TaskTitle $title): self
     {
-        $this->validateAndSetTitle($title);
-    }
-
-    private function validateAndSetTitle(string $title): void
-    {
-        $title = trim($title);
-        if ('' === $title) {
-            throw new InvalidArgumentException('Task title cannot be empty');
-        }
-        $this->title = $title;
+        return new self(
+            id: $this->id,
+            crId: $this->crId,
+            title: $title,
+            roleAssignmentId: $this->roleAssignmentId
+        );
     }
 }

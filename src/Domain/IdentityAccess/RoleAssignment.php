@@ -6,30 +6,60 @@ namespace App\Domain\IdentityAccess;
 
 use App\Domain\ChangeRequests\ChangeRequestId;
 use App\Domain\Common\Abstracts\AggregateRoot;
+use App\Domain\Common\ValueObject\Identifier;
 
+/**
+ * Назначение роли исполнителю в рамках конкретного CR.
+ */
 final readonly class RoleAssignment extends AggregateRoot
 {
-    public ChangeRequestId $crId; // ChangeRequest ID
-    public PerformerId $performerId;
-    public RoleId $roleId;
-    public bool $active;
+    public function __construct(
+        Identifier $id,
 
-    public function __construct(RoleAssignmentId $id, ChangeRequestId $crId, PerformerId $performerId, RoleId $roleId, bool $active = true)
-    {
-        parent::__construct($id);
-        $this->crId = $crId;
-        $this->performerId = $performerId;
-        $this->roleId = $roleId;
-        $this->active = $active;
+        /** @param ChangeRequestId $crId Идентификатор CR. */
+        public ChangeRequestId $crId,
+
+        /** @param PerformerId $performerId Идентификатор исполнителя. */
+        public PerformerId $performerId,
+
+        /** @param RoleId $roleId Идентификатор роли. */
+        public RoleId $roleId,
+
+        /** @param bool $active Признак активности назначения. */
+        public bool $active = true
+    ) {
+        parent::__construct(id: $id);
     }
 
-    public function deactivate(): void
+    /**
+     * Деактивирует назначение роли.
+     * Возвращает новый экземпляр назначения с флагом неактивности.
+     * Как использовать: $newAssignment = $assignment->deactivate();.
+     */
+    public function deactivate(): self
     {
-        $this->active = false;
+        return new self(
+            id: $this->id,
+            crId: $this->crId,
+            performerId: $this->performerId,
+            roleId: $this->roleId,
+            active: false
+        );
     }
 
-    public function activate(): void
+    /**
+     * Активирует назначение роли.
+     * Возвращает новый экземпляр назначения с флагом активности.
+     * Как использовать: $newAssignment = $assignment->activate();.
+     */
+    public function activate(): self
     {
-        $this->active = true;
+        return new self(
+            id: $this->id,
+            crId: $this->crId,
+            performerId: $this->performerId,
+            roleId: $this->roleId,
+            active: true
+        );
     }
 }

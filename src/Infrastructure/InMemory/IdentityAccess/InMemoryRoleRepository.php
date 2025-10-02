@@ -24,6 +24,6 @@ final class InMemoryRoleRepository implements RoleRepositoryInterface
 
     public function save(Role $role): void
     {
-        $this->items[$role->id()] = $role;
+        $this->items[$role->id->value] = $role;
     }
 }

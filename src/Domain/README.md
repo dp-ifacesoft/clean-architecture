@@ -88,27 +88,28 @@ src/Domain/
 ### Богатые доменные модели
 - **Прямой доступ к свойствам** - без методов-геттеров (`$entity->property`)
 - **Инкапсуляция бизнес-логики** - методы для операций над сущностью
-- **Readonly классы** - все сущности являются `final readonly class`
+- **Readonly классы** - все сущности должны объявляться как `final readonly class`, свойства-данные должны быть с модификатором `public`, свойства-сервисы должны быть с модификатором `private`
 
 ## Ключевые особенности
 
 ### Структура сущностей
 ```php
-final readonly class Client extends AggregateRoot
+final class Client extends AggregateRoot
 {
+    // public readonly Identifier $id; // унаследовано от AggregateRoot
     public string $name;
     public bool $active;
 
     public function __construct(ClientId $id, string $name, bool $active = true)
     {
-        parent::__construct($id);
-        $this->validateAndSetName($name);
+        parent::__construct(id: $id);
+        $this->validateAndSetName(name: $name);
         $this->active = $active;
     }
 
     public function rename(string $name): void
     {
-        $this->validateAndSetName($name);
+        $this->validateAndSetName(name: $name);
     }
 
     public function deactivate(): void
@@ -160,7 +161,7 @@ interface ClientFactoryInterface extends FactoryInterface
 
 ### Общие правила
 - **Строгая типизация** - `declare(strict_types=1)` в каждом файле
-- **Readonly классы** - все сущности являются `final readonly class`
+- **Сущности объявляются как `final`** и могут изменять состояние только через публичные предметные методы; идентификатор `id` всегда `public readonly`
 - **Прямой доступ к свойствам** - без методов-геттеров
 - **Именованные параметры** - в вызовах методов
 
@@ -206,7 +207,7 @@ interface ClientFactoryInterface extends FactoryInterface
 ```php
 $client = $this->clientFactory->create(
     id: new ClientId('client_123'),
-    name: 'Test Client'
+    name: new ClientName('Test Client')
 );
 ```
 
@@ -214,7 +215,7 @@ $client = $this->clientFactory->create(
 ```php
 $client = $this->clientRepository->getById(new ClientId('client_123'));
 if ($client) {
-    echo $client->name; // Прямой доступ к свойству
+    echo $client->name->value; // Прямой доступ к свойству Value Object
 }
 ```
 
@@ -223,16 +224,18 @@ if ($client) {
 $this->clientManager->save(client: $client);
 ```
 
-### Бизнес-операции
+### Бизнес-операции (иммутабельные)
 ```php
-$client->rename('New Client Name');
-$client->deactivate();
+$newClient = $client->rename(new ClientName('New Client Name'));
+$deactivatedClient = $newClient->deactivate();
+$this->clientManager->save(client: $deactivatedClient);
 ```
 
 ## Преимущества подхода
+1. **Типобезопасность** - использование Value Objects для всех данных
+2. **Иммутабельность** - предсказуемое поведение и отсутствие побочных эффектов
+3. **Простота** - прямой доступ к свойствам без избыточных геттеров
+4. **Чистота** - полное разделение команд и запросов (CQRS)
+5. **Тестируемость** - независимость от инфраструктуры
+6. **Поддержка DDD** - богатые доменные модели с инкапсулированной бизнес-логикой
 
-1. **Типобезопасность** - использование Value Objects для всех идентификаторов
-2. **Простота** - прямой доступ к свойствам без избыточных геттеров
-3. **Чистота** - полное разделение команд и запросов (CQRS)
-4. **Тестируемость** - независимость от инфраструктуры
-5. **Поддержка DDD** - богатые доменные модели с инкапсулированной бизнес-логикой

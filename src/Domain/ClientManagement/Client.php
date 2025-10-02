@@ -5,53 +5,66 @@ declare(strict_types=1);
 namespace App\Domain\ClientManagement;
 
 use App\Domain\Common\Abstracts\AggregateRoot;
-use InvalidArgumentException;
+use App\Domain\Common\ValueObject\Identifier;
 
+/**
+ * Сущность Клиента.
+ * Содержит имя и признак активности. Позволяет переименовывать и (де)активировать.
+ */
 final readonly class Client extends AggregateRoot
 {
-    public string $name;
-    public bool $active;
+    public function __construct(
+        // Идентификатор клиента
+        Identifier $id,
 
-    public function __construct(ClientId $id, string $name, bool $active = true)
-    {
-        parent::__construct($id);
-        $this->validateAndSetName($name);
-        $this->active = $active;
+        // Имя клиента
+        public ClientName $name,
+
+        // Признак активности клиента
+        public bool $active = true
+    ) {
+        parent::__construct(id: $id);
     }
 
     /**
      * Переименовывает клиента.
-     * Изменяет имя клиента с валидацией на пустоту и корректность данных.
+     * Возвращает новый экземпляр клиента с измененным именем.
+     * Как использовать: $newClient = $client->rename(new ClientName('Новое имя'));.
      */
-    public function rename(string $name): void
+    public function rename(ClientName $name): self
     {
-        $this->validateAndSetName($name);
+        return new self(
+            id: $this->id,
+            name: $name,
+            active: $this->active
+        );
     }
 
     /**
-     * Деактивирует клиента.
-     * Устанавливает статус неактивного, что исключает клиента из активных операций.
+     * Деактивирует клиента (мягкое удаление).
+     * Возвращает новый экземпляр клиента с флагом неактивности.
+     * Как использовать: $newClient = $client->deactivate();.
      */
-    public function deactivate(): void
+    public function deactivate(): self
     {
-        $this->active = false;
+        return new self(
+            id: $this->id,
+            name: $this->name,
+            active: false
+        );
     }
 
     /**
      * Активирует клиента.
-     * Устанавливает статус активного, что позволяет клиенту участвовать в проектах.
+     * Возвращает новый экземпляр клиента с флагом активности.
+     * Как использовать: $newClient = $client->activate();.
      */
-    public function activate(): void
+    public function activate(): self
     {
-        $this->active = true;
-    }
-
-    private function validateAndSetName(string $name): void
-    {
-        $name = trim($name);
-        if ('' === $name) {
-            throw new InvalidArgumentException('Client name cannot be empty');
-        }
-        $this->name = $name;
+        return new self(
+            id: $this->id,
+            name: $this->name,
+            active: true
+        );
     }
 }

@@ -21,7 +21,7 @@ final class ChangeWorkLogTimeUseCase
         if (null === $workLog) {
             throw new RuntimeException('WorkLog not found');
         }
-        $workLog->changeTime($request->minutesSpent);
-        $workLog->save(manager: $this->workLogManager);
+        $updatedWorkLog = $workLog->changeTime($request->minutesSpent);
+        $this->workLogManager->save($updatedWorkLog);
     }
 }

@@ -5,41 +5,64 @@ declare(strict_types=1);
 namespace App\Domain\IdentityAccess;
 
 use App\Domain\Common\Abstracts\AggregateRoot;
-use InvalidArgumentException;
+use App\Domain\Common\ValueObject\Identifier;
 
+/**
+ * Сущность Роли.
+ */
 final readonly class Role extends AggregateRoot
 {
-    public string $name;
-    public bool $active;
+    public function __construct(
+        Identifier $id,
 
-    public function __construct(RoleId $id, string $name, bool $active = true)
-    {
-        parent::__construct($id);
-        $this->validateAndSetName($name);
-        $this->active = $active;
+        /** @param RoleName $name Название роли. */
+        public RoleName $name,
+
+        /** @param bool $active Признак активности роли. */
+        public bool $active = true
+    ) {
+        parent::__construct(id: $id);
     }
 
-    public function rename(string $name): void
+    /**
+     * Переименовывает роль.
+     * Возвращает новый экземпляр роли с измененным названием.
+     * Как использовать: $newRole = $role->rename(new RoleName('Новое название'));.
+     */
+    public function rename(RoleName $name): self
     {
-        $this->validateAndSetName($name);
+        return new self(
+            id: $this->id,
+            name: $name,
+            active: $this->active
+        );
     }
 
-    public function deactivate(): void
+    /**
+     * Деактивирует роль.
+     * Возвращает новый экземпляр роли с флагом неактивности.
+     * Как использовать: $newRole = $role->deactivate();.
+     */
+    public function deactivate(): self
     {
-        $this->active = false;
+        return new self(
+            id: $this->id,
+            name: $this->name,
+            active: false
+        );
     }
 
-    public function activate(): void
+    /**
+     * Активирует роль.
+     * Возвращает новый экземпляр роли с флагом активности.
+     * Как использовать: $newRole = $role->activate();.
+     */
+    public function activate(): self
     {
-        $this->active = true;
-    }
-
-    private function validateAndSetName(string $name): void
-    {
-        $name = trim($name);
-        if ('' === $name) {
-            throw new InvalidArgumentException('Role name cannot be empty');
-        }
-        $this->name = $name;
+        return new self(
+            id: $this->id,
+            name: $this->name,
+            active: true
+        );
     }
 }

@@ -7,7 +7,7 @@ namespace App\Domain\IdentityAccess;
 use App\Domain\Common\ValueObject\Identifier;
 use InvalidArgumentException;
 
-final class RoleId extends Identifier
+final readonly class RoleId extends Identifier
 {
     protected function validate(string $value): void
     {

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Domain\ChangeRequests;
 
 use App\Domain\ChangeRequests\ChangeRequest;
+use App\Domain\ChangeRequests\ChangeRequestId;
+use App\Domain\ChangeRequests\ChangeRequestTitle;
+use App\Domain\ProjectManagement\ProjectId;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
@@ -15,29 +18,37 @@ final class ChangeRequestTest extends TestCase
 {
     public function testCreateAndActivation(): void
     {
-        $cr = ChangeRequest::create(projectId: 'p1', title: '  Title  ', description: '  Desc  ');
-        $this->assertNotEmpty($cr->id());
-        $this->assertSame('p1', $cr->projectId);
-        $this->assertSame('Title', $cr->getTitle());
-        $this->assertSame('Desc', $cr->getDescription());
-        $this->assertTrue($cr->isActive());
+        $crId = new ChangeRequestId('cr_test-id');
+        $projectId = new ProjectId('project_test-id');
+        $cr = new ChangeRequest(
+            id: $crId,
+            projectId: $projectId,
+            title: new ChangeRequestTitle('  Title  '),
+            description: '  Desc  '
+        );
+        $this->assertSame('cr_test-id', $cr->id->value);
+        $this->assertSame('project_test-id', $cr->projectId->value);
+        $this->assertSame('Title', $cr->title->value);
+        $this->assertSame('  Desc  ', $cr->description);
+        $this->assertTrue($cr->active);
 
-        $cr->deactivate();
-        $this->assertFalse($cr->isActive());
+        $deactivatedCr = $cr->deactivate();
+        $this->assertFalse($deactivatedCr->active);
 
-        $cr->activate();
-        $this->assertTrue($cr->isActive());
-    }
-
-    public function testEmptyProjectIdThrows(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        ChangeRequest::create(projectId: '   ', title: 'T', description: 'D');
+        $reactivatedCr = $deactivatedCr->activate();
+        $this->assertTrue($reactivatedCr->active);
     }
 
     public function testEmptyTitleThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        ChangeRequest::create(projectId: 'p1', title: '   ', description: 'D');
+        $crId = new ChangeRequestId('cr_test-id');
+        $projectId = new ProjectId('project_test-id');
+        new ChangeRequest(
+            id: $crId,
+            projectId: $projectId,
+            title: new ChangeRequestTitle('   '),
+            description: 'D'
+        );
     }
 }

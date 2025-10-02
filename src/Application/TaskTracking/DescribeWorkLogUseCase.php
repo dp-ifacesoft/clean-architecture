@@ -6,6 +6,7 @@ namespace App\Application\TaskTracking;
 
 use App\Domain\TaskTracking\Interfaces\WorkLogManagerInterface;
 use App\Domain\TaskTracking\Interfaces\WorkLogRepositoryInterface;
+use App\Domain\TaskTracking\WorkLogDescription;
 use RuntimeException;
 
 final class DescribeWorkLogUseCase
@@ -21,7 +22,8 @@ final class DescribeWorkLogUseCase
         if (null === $workLog) {
             throw new RuntimeException('WorkLog not found');
         }
-        $workLog->describe($request->description);
-        $workLog->save(manager: $this->workLogManager);
+        $description = new WorkLogDescription($request->description);
+        $describedWorkLog = $workLog->describe($description);
+        $this->workLogManager->save($describedWorkLog);
     }
 }

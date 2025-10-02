@@ -33,30 +33,18 @@ final readonly class CreateClientUseCase
 }
 
 // Богатая доменная модель
-final class Client
+final readonly class Client extends AggregateRoot
 {
-    // Приватный конструктор
-    private function __construct(
-        private ClientId $id,
-        private ClientName $name,
-        private bool $isActive = true,
+    public function __construct(
+        ClientId $id,
+
+        /** @param ClientName $name Имя клиента. */
+        public readonly ClientName $name,
+
+        /** @param bool $active Признак активности клиента. */
+        public bool $active = true
     ) {
-    }
-
-    // Геттеры для доступа к свойствам
-    public function id(): ClientId
-    {
-        return $this->id;
-    }
-
-    public function name(): ClientName
-    {
-        return $this->name;
-    }
-
-    public function isActive(): bool
-    {
-        return $this->isActive;
+        parent::__construct(id: $id);
     }
 
     // Бизнес-правило

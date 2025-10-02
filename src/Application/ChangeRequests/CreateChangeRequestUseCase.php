@@ -5,14 +5,19 @@ declare(strict_types=1);
 namespace App\Application\ChangeRequests;
 
 use App\Domain\ChangeRequests\ChangeRequest;
+use App\Domain\ChangeRequests\ChangeRequestId;
+use App\Domain\ChangeRequests\ChangeRequestTitle;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestFactoryInterface;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestManagerInterface;
+use App\Domain\ChangeRequests\Interfaces\ChangeRequestRepositoryInterface;
+use App\Domain\ProjectManagement\ProjectId;
 
 final class CreateChangeRequestUseCase
 {
     public function __construct(
         private readonly ChangeRequestFactoryInterface $changeRequestFactory,
         private readonly ChangeRequestManagerInterface $changeRequestManager,
+        private readonly ChangeRequestRepositoryInterface $changeRequestRepository,
     ) {}
 
     /**
@@ -21,12 +26,14 @@ final class CreateChangeRequestUseCase
      */
     public function execute(CreateChangeRequestRequest $request): ChangeRequest
     {
+        $crId = new ChangeRequestId($this->changeRequestRepository->nextId());
         $cr = $this->changeRequestFactory->create(
-            projectId: $request->projectId,
-            title: $request->title,
+            id: $crId,
+            projectId: new ProjectId($request->projectId),
+            title: new ChangeRequestTitle($request->title),
             description: $request->description,
         );
-        $cr->save(manager: $this->changeRequestManager);
+        $this->changeRequestManager->save(changeRequest: $cr);
 
         return $cr;
     }

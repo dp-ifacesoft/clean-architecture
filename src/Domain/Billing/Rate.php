@@ -7,61 +7,103 @@ namespace App\Domain\Billing;
 use App\Domain\ChangeRequests\ChangeRequestId;
 use App\Domain\Common\Abstracts\AggregateRoot;
 use App\Domain\Common\ValueObject\DateRange;
+use App\Domain\Common\ValueObject\Identifier;
 use App\Domain\IdentityAccess\RoleId;
 use DateTimeImmutable;
 use InvalidArgumentException;
 
+/**
+ * Ставка оплаты за час для роли в рамках CR на период.
+ */
 final readonly class Rate extends AggregateRoot
 {
-    public RoleId $roleId;
-    public ChangeRequestId $crId;
-    public int $amountCentsPerHour;
-    public string $currency;
-    public DateRange $period;
-    public bool $active;
-
     public function __construct(
-        RateId $id,
-        RoleId $roleId,
-        ChangeRequestId $crId,
-        int $amountCentsPerHour,
-        string $currency,
-        DateRange $period,
-        bool $active = true
+        Identifier $id,
+
+        /** @param RoleId $roleId Роль, для которой действует ставка. */
+        public RoleId $roleId,
+
+        /** @param ChangeRequestId $crId CR, в рамках которого действует ставка. */
+        public ChangeRequestId $crId,
+
+        /** @param int $amountCentsPerHour Сумма в центах за час. */
+        public int $amountCentsPerHour,
+
+        /** @param Currency $currency Валюта (ISO-код, верхний регистр). */
+        public Currency $currency,
+
+        /** @param DateRange $period Период действия ставки. */
+        public DateRange $period,
+
+        /** @param bool $active Признак активности ставки. */
+        public bool $active = true
     ) {
-        parent::__construct($id);
-        $this->roleId = $roleId;
-        $this->crId = $crId;
-        $this->changeAmount($amountCentsPerHour, $currency);
-        $this->period = $period;
-        $this->active = $active;
+        parent::__construct(id: $id);
     }
 
-    public function changeAmount(int $amountCentsPerHour, string $currency): void
+    /**
+     * Изменяет размер ставки и валюту.
+     * Возвращает новый экземпляр ставки с измененными параметрами.
+     * Как использовать: $newRate = $rate->changeAmount(1500, new Currency('USD'));.
+     */
+    public function changeAmount(int $amountCentsPerHour, Currency $currency): self
     {
         if ($amountCentsPerHour <= 0) {
             throw new InvalidArgumentException('Rate must be positive');
         }
-        $currency = strtoupper(trim($currency));
-        if ('' === $currency) {
-            throw new InvalidArgumentException('Currency is required');
-        }
-        $this->amountCentsPerHour = $amountCentsPerHour;
-        $this->currency = $currency;
+
+        return new self(
+            id: $this->id,
+            roleId: $this->roleId,
+            crId: $this->crId,
+            amountCentsPerHour: $amountCentsPerHour,
+            currency: $currency,
+            period: $this->period,
+            active: $this->active
+        );
     }
 
+    /**
+     * Проверяет активна ли ставка на указанную дату (учитывая период и флаг активности).
+     */
     public function isActiveOn(DateTimeImmutable $date): bool
     {
         return $this->active && $this->period->contains($date);
     }
 
-    public function deactivate(): void
+    /**
+     * Деактивирует ставку.
+     * Возвращает новый экземпляр ставки с флагом неактивности.
+     * Как использовать: $newRate = $rate->deactivate();.
+     */
+    public function deactivate(): self
     {
-        $this->active = false;
+        return new self(
+            id: $this->id,
+            roleId: $this->roleId,
+            crId: $this->crId,
+            amountCentsPerHour: $this->amountCentsPerHour,
+            currency: $this->currency,
+            period: $this->period,
+            active: false
+        );
     }
 
-    public function activate(): void
+    /**
+     * Активирует ставку.
+     * Возвращает новый экземпляр ставки с флагом активности.
+     * Как использовать: $newRate = $rate->activate();.
+     */
+    public function activate(): self
     {
-        $this->active = true;
+        return new self(
+            id: $this->id,
+            roleId: $this->roleId,
+            crId: $this->crId,
+            amountCentsPerHour: $this->amountCentsPerHour,
+            currency: $this->currency,
+            period: $this->period,
+            active: true
+        );
     }
 }

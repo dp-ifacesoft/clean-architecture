@@ -3,7 +3,9 @@
          xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.5/phpunit.xsd"
          bootstrap="tests/bootstrap.php"
          cacheDirectory="var/cache/.phpunit.cache"
-         colors="true">
+         colors="true"
+         beStrictAboutOutputDuringTests="true"
+         executionOrder="random">
     <testsuites>
         <testsuite name="Unit">
             <directory>tests</directory>
@@ -17,8 +19,10 @@
     </source>
 
     <php>
-        <ini name="error_reporting" value="-1"/>
         <ini name="display_errors" value="1"/>
+        <ini name="error_reporting" value="24575"/>
+        <ini name="memory_limit" value="-1"/>
+        <ini name="assert.exception" value="1"/>
 
         <!-- ###+ symfony/framework-bundle ### -->
         <env name="APP_ENV" value="test"/>

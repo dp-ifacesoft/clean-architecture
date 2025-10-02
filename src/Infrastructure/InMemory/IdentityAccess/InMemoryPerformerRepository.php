@@ -24,6 +24,6 @@ final class InMemoryPerformerRepository implements PerformerRepositoryInterface
 
     public function save(Performer $performer): void
     {
-        $this->items[$performer->id()] = $performer;
+        $this->items[$performer->id->value] = $performer;
     }
 }

@@ -37,7 +37,7 @@ final class DeactivateClientUseCase implements CommandUseCaseInterface
         if (null === $client) {
             throw new RuntimeException('Client not found');
         }
-        $client->deactivate();
-        $client->save(manager: $this->clientManager);
+        $newClient = $client->deactivate();
+        $this->clientManager->save(client: $newClient);
     }
 }

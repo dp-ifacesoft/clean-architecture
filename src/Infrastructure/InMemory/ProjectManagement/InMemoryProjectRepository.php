@@ -24,6 +24,6 @@ final class InMemoryProjectRepository implements ProjectRepositoryInterface
 
     public function save(Project $project): void
     {
-        $this->items[$project->id()] = $project;
+        $this->items[$project->id->value] = $project;
     }
 }

@@ -7,7 +7,7 @@ namespace App\Domain\TaskTracking;
 use App\Domain\Common\ValueObject\Identifier;
 use InvalidArgumentException;
 
-final class WorkLogId extends Identifier
+final readonly class WorkLogId extends Identifier
 {
     protected function validate(string $value): void
     {

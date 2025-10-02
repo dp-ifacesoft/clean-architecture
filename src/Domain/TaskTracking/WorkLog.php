@@ -5,57 +5,114 @@ declare(strict_types=1);
 namespace App\Domain\TaskTracking;
 
 use App\Domain\Common\Abstracts\AggregateRoot;
+use App\Domain\Common\ValueObject\Identifier;
 use App\Domain\IdentityAccess\PerformerId;
 use DateTimeImmutable;
 use InvalidArgumentException;
 
+/**
+ * Сущность Записи о работе (WorkLog).
+ * Фиксирует время, потраченное исполнителем на задачу в конкретную дату.
+ */
 final readonly class WorkLog extends AggregateRoot
 {
-    public TaskId $taskId;
-    public PerformerId $performerId;
-    public DateTimeImmutable $date; // specific date of work
-    public int $minutesSpent; // minutes spent in the day on the task
-    public string $description;
-    public bool $active;
-
     public function __construct(
-        WorkLogId $id,
-        TaskId $taskId,
-        PerformerId $performerId,
-        DateTimeImmutable $date,
-        int $minutesSpent,
-        string $description,
-        bool $active = true
+        Identifier $id,
+
+        /** @param TaskId $taskId Идентификатор задачи. */
+        public TaskId $taskId,
+
+        /** @param PerformerId $performerId Идентификатор исполнителя. */
+        public PerformerId $performerId,
+
+        /** @param DateTimeImmutable $date Дата выполнения работ. */
+        public DateTimeImmutable $date,
+
+        /** @param int $minutesSpent Затраченное время в минутах. */
+        public int $minutesSpent,
+
+        /** @param WorkLogDescription $description Описание выполненной работы. */
+        public WorkLogDescription $description,
+
+        /** @param bool $active Признак активности записи. */
+        public bool $active = true
     ) {
-        parent::__construct($id);
-        $this->taskId = $taskId;
-        $this->performerId = $performerId;
-        $this->date = $date;
-        $this->changeTime($minutesSpent);
-        $this->describe($description);
-        $this->active = $active;
+        parent::__construct(id: $id);
     }
 
-    public function changeTime(int $minutesSpent): void
+    /**
+     * Изменяет количество затраченных минут (должно быть положительным).
+     * Возвращает новый экземпляр записи с измененным временем.
+     * Как использовать: $newWorkLog = $workLog->changeTime(120);.
+     */
+    public function changeTime(int $minutesSpent): self
     {
         if ($minutesSpent <= 0) {
             throw new InvalidArgumentException('Minutes must be positive');
         }
-        $this->minutesSpent = $minutesSpent;
+
+        return new self(
+            id: $this->id,
+            taskId: $this->taskId,
+            performerId: $this->performerId,
+            date: $this->date,
+            minutesSpent: $minutesSpent,
+            description: $this->description,
+            active: $this->active
+        );
     }
 
-    public function describe(string $description): void
+    /**
+     * Обновляет описание выполненной работы.
+     * Возвращает новый экземпляр записи с измененным описанием.
+     * Как использовать: $newWorkLog = $workLog->describe(new WorkLogDescription('Новое описание'));.
+     */
+    public function describe(WorkLogDescription $description): self
     {
-        $this->description = trim($description);
+        return new self(
+            id: $this->id,
+            taskId: $this->taskId,
+            performerId: $this->performerId,
+            date: $this->date,
+            minutesSpent: $this->minutesSpent,
+            description: $description,
+            active: $this->active
+        );
     }
 
-    public function deactivate(): void
+    /**
+     * Деактивирует запись.
+     * Возвращает новый экземпляр записи с флагом неактивности.
+     * Как использовать: $newWorkLog = $workLog->deactivate();.
+     */
+    public function deactivate(): self
     {
-        $this->active = false;
+        return new self(
+            id: $this->id,
+            taskId: $this->taskId,
+            performerId: $this->performerId,
+            date: $this->date,
+            minutesSpent: $this->minutesSpent,
+            description: $this->description,
+            active: false
+        );
     }
 
-    public function activate(): void
+    /**
+     * Активирует запись.
+     * Возвращает новый экземпляр записи с флагом активности.
+     * Как использовать: $newWorkLog = $workLog->activate();.
+     */
+    public function activate(): self
     {
-        $this->active = true;
+        return new self(
+            id: $this->id,
+            taskId: $this->taskId,
+            performerId: $this->performerId,
+            date: $this->date,
+            minutesSpent: $this->minutesSpent,
+            description: $this->description,
+            active: true
+        );
     }
 }

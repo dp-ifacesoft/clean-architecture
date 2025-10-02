@@ -24,6 +24,6 @@ final class InMemoryTaskRepository implements TaskRepositoryInterface
 
     public function save(Task $task): void
     {
-        $this->items[$task->id()] = $task;
+        $this->items[$task->id->value] = $task;
     }
 }

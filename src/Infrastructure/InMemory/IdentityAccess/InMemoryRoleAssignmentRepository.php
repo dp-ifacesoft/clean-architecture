@@ -24,6 +24,6 @@ final class InMemoryRoleAssignmentRepository implements RoleAssignmentRepository
 
     public function save(RoleAssignment $roleAssignment): void
     {
-        $this->items[$roleAssignment->id()] = $roleAssignment;
+        $this->items[$roleAssignment->id->value] = $roleAssignment;
     }
 }

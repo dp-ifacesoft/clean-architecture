@@ -13,9 +13,9 @@ final readonly class ClientPresenter implements ClientPresenterInterface
     public function present(Client $client): ClientModelView
     {
         return new ClientModelView(
-            id: $client->id(),
-            name: $client->getName(),
-            active: $client->isActive(),
+            id: $client->id->value,
+            name: $client->name->value,
+            active: $client->active,
         );
     }
 }

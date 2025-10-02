@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\ChangeRequests;
 
+use App\Domain\ChangeRequests\ChangeRequestId;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestManagerInterface;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestRepositoryInterface;
 use RuntimeException;
@@ -17,11 +18,12 @@ final class DeactivateChangeRequestUseCase
 
     public function execute(DeactivateChangeRequestRequest $request): void
     {
-        $cr = $this->changeRequestRepository->getById($request->changeRequestId);
+        $crId = new ChangeRequestId($request->changeRequestId);
+        $cr = $this->changeRequestRepository->getById($crId);
         if (null === $cr) {
             throw new RuntimeException('Change request not found');
         }
-        $cr->deactivate();
-        $cr->save(manager: $this->changeRequestManager);
+        $newCr = $cr->deactivate();
+        $this->changeRequestManager->save(changeRequest: $newCr);
     }
 }

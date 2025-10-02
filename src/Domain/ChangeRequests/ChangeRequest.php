@@ -5,55 +5,94 @@ declare(strict_types=1);
 namespace App\Domain\ChangeRequests;
 
 use App\Domain\Common\Abstracts\AggregateRoot;
+use App\Domain\Common\ValueObject\Identifier;
 use App\Domain\ProjectManagement\ProjectId;
-use InvalidArgumentException;
 
+/**
+ * Сущность Change Request (CR).
+ * Содержит принадлежность к проекту, заголовок, описание и признак активности.
+ */
 final readonly class ChangeRequest extends AggregateRoot
 {
-    public ProjectId $projectId;
-    public string $title;
-    public string $description;
-    public bool $active;
+    public function __construct(
+        Identifier $id,
 
-    public function __construct(ChangeRequestId $id, ProjectId $projectId, string $title, string $description, bool $active = true)
-    {
-        parent::__construct($id);
-        $this->projectId = $projectId;
-        $this->validateAndSetTitle($title);
-        $this->rewriteDescription($description);
-        $this->active = $active;
+        /** @param ProjectId $projectId Идентификатор проекта, к которому относится CR. */
+        public ProjectId $projectId,
+
+        /** @param ChangeRequestTitle $title Заголовок CR. */
+        public ChangeRequestTitle $title,
+
+        /** @param string $description Описание CR. */
+        public string $description,
+
+        /** @param bool $active Признак активности CR. */
+        public bool $active = true
+    ) {
+        parent::__construct(id: $id);
     }
 
-    public function rewriteDescription(string $description): void
+    /**
+     * Перезаписывает описание CR.
+     * Возвращает новый экземпляр CR с измененным описанием.
+     * Как использовать: $newCr = $cr->rewriteDescription('Новое описание');.
+     */
+    public function rewriteDescription(string $description): self
     {
-        $this->description = trim($description);
+        return new self(
+            id: $this->id,
+            projectId: $this->projectId,
+            title: $this->title,
+            description: trim($description),
+            active: $this->active
+        );
     }
 
     /**
      * Переименовывает запрос на изменение.
-     * Изменяет заголовок CR с валидацией на пустоту и корректность данных.
+     * Возвращает новый экземпляр CR с измененным заголовком.
+     * Как использовать: $newCr = $cr->rename(new ChangeRequestTitle('Новый заголовок'));.
      */
-    public function rename(string $title): void
+    public function rename(ChangeRequestTitle $title): self
     {
-        $this->validateAndSetTitle($title);
+        return new self(
+            id: $this->id,
+            projectId: $this->projectId,
+            title: $title,
+            description: $this->description,
+            active: $this->active
+        );
     }
 
-    public function deactivate(): void
+    /**
+     * Деактивирует CR.
+     * Возвращает новый экземпляр CR с флагом неактивности.
+     * Как использовать: $newCr = $cr->deactivate();.
+     */
+    public function deactivate(): self
     {
-        $this->active = false;
+        return new self(
+            id: $this->id,
+            projectId: $this->projectId,
+            title: $this->title,
+            description: $this->description,
+            active: false
+        );
     }
 
-    public function activate(): void
+    /**
+     * Активирует CR.
+     * Возвращает новый экземпляр CR с флагом активности.
+     * Как использовать: $newCr = $cr->activate();.
+     */
+    public function activate(): self
     {
-        $this->active = true;
-    }
-
-    private function validateAndSetTitle(string $title): void
-    {
-        $title = trim($title);
-        if ('' === $title) {
-            throw new InvalidArgumentException('Title cannot be empty');
-        }
-        $this->title = $title;
+        return new self(
+            id: $this->id,
+            projectId: $this->projectId,
+            title: $this->title,
+            description: $this->description,
+            active: true
+        );
     }
 }

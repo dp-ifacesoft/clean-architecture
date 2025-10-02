@@ -21,7 +21,7 @@ final class DeactivateProjectUseCase
         if (null === $project) {
             throw new RuntimeException('Project not found');
         }
-        $project->deactivate();
-        $project->save(manager: $this->projectManager);
+        $deactivatedProject = $project->deactivate();
+        $this->projectManager->save($deactivatedProject);
     }
 }

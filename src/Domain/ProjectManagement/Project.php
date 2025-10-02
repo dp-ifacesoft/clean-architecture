@@ -6,55 +6,70 @@ namespace App\Domain\ProjectManagement;
 
 use App\Domain\ClientManagement\ClientId;
 use App\Domain\Common\Abstracts\AggregateRoot;
-use InvalidArgumentException;
+use App\Domain\Common\ValueObject\Identifier;
 
+/**
+ * Сущность Проекта клиента.
+ */
 final readonly class Project extends AggregateRoot
 {
-    public ClientId $clientId;
-    public string $name;
-    public bool $active;
+    public function __construct(
+        Identifier $id,
 
-    public function __construct(ProjectId $id, ClientId $clientId, string $name, bool $active = true)
-    {
-        parent::__construct($id);
-        $this->clientId = $clientId;
-        $this->validateAndSetName($name);
-        $this->active = $active;
+        /** @param ClientId $clientId Идентификатор клиента-владельца проекта. */
+        public ClientId $clientId,
+
+        /** @param ProjectName $name Название проекта. */
+        public ProjectName $name,
+
+        /** @param bool $active Признак активности проекта. */
+        public bool $active = true
+    ) {
+        parent::__construct(id: $id);
     }
 
     /**
      * Переименовывает проект.
-     * Изменяет название проекта с валидацией на пустоту и корректность данных.
+     * Возвращает новый экземпляр проекта с измененным названием.
+     * Как использовать: $newProject = $project->rename(new ProjectName('Новое имя'));.
      */
-    public function rename(string $name): void
+    public function rename(ProjectName $name): self
     {
-        $this->validateAndSetName($name);
+        return new self(
+            id: $this->id,
+            clientId: $this->clientId,
+            name: $name,
+            active: $this->active
+        );
     }
 
     /**
-     * Деактивирует проект.
-     * Устанавливает статус неактивного, что исключает проект из активной работы.
+     * Деактивирует проект (мягкое удаление).
+     * Возвращает новый экземпляр проекта с флагом неактивности.
+     * Как использовать: $newProject = $project->deactivate();.
      */
-    public function deactivate(): void
+    public function deactivate(): self
     {
-        $this->active = false;
+        return new self(
+            id: $this->id,
+            clientId: $this->clientId,
+            name: $this->name,
+            active: false
+        );
     }
 
     /**
      * Активирует проект.
-     * Устанавливает статус активного, что позволяет проекту принимать новые задачи.
+     * Возвращает новый экземпляр проекта с флагом активности.
+     * Как использовать: $newProject = $project->activate();.
      */
-    public function activate(): void
+    public function activate(): self
     {
-        $this->active = true;
-    }
-
-    private function validateAndSetName(string $name): void
-    {
-        $name = trim($name);
-        if ('' === $name) {
-            throw new InvalidArgumentException('Project name cannot be empty');
-        }
-        $this->name = $name;
+        return new self(
+            id: $this->id,
+            clientId: $this->clientId,
+            name: $this->name,
+            active: true
+        );
     }
 }

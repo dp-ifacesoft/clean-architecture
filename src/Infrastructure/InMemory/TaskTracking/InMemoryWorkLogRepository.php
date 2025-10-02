@@ -24,6 +24,6 @@ final class InMemoryWorkLogRepository implements WorkLogRepositoryInterface
 
     public function save(WorkLog $workLog): void
     {
-        $this->items[$workLog->id()] = $workLog;
+        $this->items[$workLog->id->value] = $workLog;
     }
 }

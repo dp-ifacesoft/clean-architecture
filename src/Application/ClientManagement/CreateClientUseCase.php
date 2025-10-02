@@ -9,6 +9,7 @@ use App\Application\Common\Interfaces\InputInterface;
 use App\Application\Common\Interfaces\OutputInterface;
 use App\Application\Common\Interfaces\QueryUseCaseInterface;
 use App\Domain\ClientManagement\ClientId;
+use App\Domain\ClientManagement\ClientName;
 use App\Domain\ClientManagement\Interfaces\ClientFactoryInterface;
 use App\Domain\ClientManagement\Interfaces\ClientManagerInterface;
 use InvalidArgumentException;
@@ -39,8 +40,9 @@ final readonly class CreateClientUseCase implements QueryUseCaseInterface
         }
 
         $clientId = new ClientId(uniqid('client_', true));
-        $client = $this->clientFactory->create(id: $clientId, name: $input->name);
-        $client->save(manager: $this->clientManager);
+        $clientName = new ClientName($input->name);
+        $client = $this->clientFactory->create(id: $clientId, name: $clientName);
+        $this->clientManager->save(client: $client);
 
         return $this->clientPresenter->present($client);
     }

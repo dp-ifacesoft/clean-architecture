@@ -6,6 +6,7 @@ namespace App\Application\TaskTracking;
 
 use App\Domain\TaskTracking\Interfaces\TaskManagerInterface;
 use App\Domain\TaskTracking\Interfaces\TaskRepositoryInterface;
+use App\Domain\TaskTracking\TaskTitle;
 use RuntimeException;
 
 final class RenameTaskUseCase
@@ -21,7 +22,8 @@ final class RenameTaskUseCase
         if (null === $task) {
             throw new RuntimeException('Task not found');
         }
-        $task->rename($request->title);
-        $task->save(manager: $this->taskManager);
+        $title = new TaskTitle($request->title);
+        $renamedTask = $task->rename($title);
+        $this->taskManager->save($renamedTask);
     }
 }
