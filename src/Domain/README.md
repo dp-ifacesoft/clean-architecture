@@ -5,7 +5,7 @@
 - **Чистая предметная модель** - Entities, Value Objects, Domain Services и контракты (интерфейсы) репозиториев
 - **Полная независимость** от инфраструктуры, фреймворков и транспорта
 - **Следование принципам DDD** с богатыми доменными моделями и инкапсуляцией бизнес-логики
-- **Строгая типизация** с использованием Value Objects для всех идентификаторов
+- **Строгая типизация** с использованием Value Objects для всех данных сущности
 
 ## Структура слоя
 
@@ -29,50 +29,6 @@ src/Domain/
 └── TaskTracking/                      # Учет времени и задачи
 ```
 
-## Ограниченные контексты
-
-### ClientManagement - управление клиентами
-- **Entity**: `Client`
-- **Value Objects**: `ClientId`
-- **Interfaces**:
-  - `ClientRepositoryInterface` - операции чтения
-  - `ClientFactoryInterface` - создание клиентов
-  - `ClientManagerInterface` - операции сохранения
-
-### ProjectManagement - проекты клиентов
-- **Entity**: `Project`
-- **Value Objects**: `ProjectId`
-- **Interfaces**:
-  - `ProjectRepositoryInterface`
-  - `ProjectFactoryInterface`
-  - `ProjectManagerInterface`
-
-### ChangeRequests - изменения в проекте
-- **Entity**: `ChangeRequest`
-- **Value Objects**: `ChangeRequestId`
-- **Interfaces**:
-  - `ChangeRequestRepositoryInterface`
-  - `ChangeRequestFactoryInterface`
-  - `ChangeRequestManagerInterface`
-
-### IdentityAccess - исполнители и роли
-- **Entities**: `Performer`, `Role`, `RoleAssignment`
-- **Value Objects**: `PerformerId`, `RoleId`, `RoleAssignmentId`
-- **Interfaces**: Репозитории, фабрики и менеджеры для каждой сущности
-
-### Billing - ставки для ролей
-- **Entity**: `Rate`
-- **Value Objects**: `RateId`
-- **Interfaces**:
-  - `RateRepositoryInterface`
-  - `RateFactoryInterface`
-  - `RateManagerInterface`
-
-### TaskTracking - задачи и записи времени
-- **Entities**: `Task`, `WorkLog`
-- **Value Objects**: `TaskId`, `WorkLogId`
-- **Interfaces**: Репозитории, фабрики и менеджеры для каждой сущности
-
 ## Архитектурные принципы
 
 ### CQRS (Command Query Responsibility Segregation)
@@ -94,27 +50,33 @@ src/Domain/
 
 ### Структура сущностей
 ```php
-final class Client extends AggregateRoot
+final readonly class Client extends AggregateRoot
 {
-    // public readonly Identifier $id; // унаследовано от AggregateRoot
-    public string $name;
-    public bool $active;
+    public function __construct(
+        // Идентификатор клиента
+        ClientId $id,
 
-    public function __construct(ClientId $id, string $name, bool $active = true)
-    {
+        // Имя клиента
+        public ClientName $name,
+
+        // Признак активности клиента
+        public bool $active = true
+    ) {
         parent::__construct(id: $id);
-        $this->validateAndSetName(name: $name);
-        $this->active = $active;
     }
 
-    public function rename(string $name): void
+    /**
+     * Переименовывает клиента.
+     * Возвращает новый экземпляр клиента с измененным именем.
+     * Как использовать: $newClient = $client->rename(new ClientName('Новое имя'));.
+     */
+    public function rename(ClientName $name): self
     {
-        $this->validateAndSetName(name: $name);
-    }
-
-    public function deactivate(): void
-    {
-        $this->active = false;
+        return new self(
+            id: $this->id,
+            name: $name,
+            active: $this->active
+        );
     }
 }
 ```
@@ -164,6 +126,7 @@ interface ClientFactoryInterface extends FactoryInterface
 - **Сущности объявляются как `final`** и могут изменять состояние только через публичные предметные методы; идентификатор `id` всегда `public readonly`
 - **Прямой доступ к свойствам** - без методов-геттеров
 - **Именованные параметры** - в вызовах методов
+- **Конструктор сущности** - Конструктор сущности всегда должен быть приватным. У сущности всегда должен быть публичный статический метод `public static create` (Принимающий на вход преимущественно простые типы данных, а реализации из простых типов создаются Value Objects, которыйиспользуются при инстанциовании сущности - return new self(new ValueObject(...)))
 
 ### Валидация
 - **Value Objects** - содержат всю валидацию для своих данных
