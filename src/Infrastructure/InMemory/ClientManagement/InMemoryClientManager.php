@@ -9,13 +9,17 @@ use App\Domain\ClientManagement\Interfaces\ClientManagerInterface;
 
 final class InMemoryClientManager implements ClientManagerInterface
 {
-    public function __construct(private readonly InMemoryClientRepository $clientRepository) {}
+    public function __construct() {}
 
     /**
-     * Сохраняет клиента в хранилище InMemory через конкретный репозиторий.
+     * Сохраняет клиента в APCu с ключом `get_class($client) . '_' . $client->id->value`.
      */
-    public function save(Client $client): void
+    public function save(Client $client): Client
     {
-        $this->clientRepository->save($client);
+        $key = $client::class . '_' . $client->id->value;
+        $serialized = json_encode($client, \JSON_THROW_ON_ERROR);
+        apcu_store($key, $serialized);
+
+        return $client;
     }
 }

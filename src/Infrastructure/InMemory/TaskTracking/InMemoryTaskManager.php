@@ -9,13 +9,17 @@ use App\Domain\TaskTracking\Task;
 
 final class InMemoryTaskManager implements TaskManagerInterface
 {
-    public function __construct(private readonly InMemoryTaskRepository $taskRepository) {}
+    public function __construct() {}
 
     /**
-     * Сохраняет задачу в хранилище InMemory через конкретный репозиторий.
+     * Сохраняет задачу в APCu с ключом `get_class($task) . '_' . $task->id->value`.
      */
-    public function save(Task $task): void
+    public function save(Task $task): Task
     {
-        $this->taskRepository->save($task);
+        $key = $task::class . '_' . $task->id->value;
+        $serialized = json_encode($task, \JSON_THROW_ON_ERROR);
+        apcu_store($key, $serialized);
+
+        return $task;
     }
 }

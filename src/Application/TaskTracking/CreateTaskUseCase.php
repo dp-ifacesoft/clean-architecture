@@ -4,21 +4,17 @@ declare(strict_types=1);
 
 namespace App\Application\TaskTracking;
 
-use App\Domain\ChangeRequests\ChangeRequestId;
-use App\Domain\IdentityAccess\RoleAssignmentId;
 use App\Domain\TaskTracking\Interfaces\TaskFactoryInterface;
 use App\Domain\TaskTracking\Interfaces\TaskManagerInterface;
 use App\Domain\TaskTracking\Interfaces\TaskRepositoryInterface;
 use App\Domain\TaskTracking\Task;
-use App\Domain\TaskTracking\TaskId;
-use App\Domain\TaskTracking\TaskTitle;
 
-final class CreateTaskUseCase
+final readonly class CreateTaskUseCase
 {
     public function __construct(
-        private readonly TaskFactoryInterface $taskFactory,
-        private readonly TaskManagerInterface $taskManager,
-        private readonly TaskRepositoryInterface $taskRepository,
+        private TaskFactoryInterface $taskFactory,
+        private TaskManagerInterface $taskManager,
+        private TaskRepositoryInterface $taskRepository,
     ) {}
 
     /**
@@ -27,19 +23,13 @@ final class CreateTaskUseCase
      */
     public function execute(CreateTaskRequest $request): Task
     {
-        $id = new TaskId($this->taskRepository->nextId());
-        $crId = new ChangeRequestId($request->crId);
-        $title = new TaskTitle($request->title);
-        $roleAssignmentId = $request->roleAssignmentId ? new RoleAssignmentId($request->roleAssignmentId) : null;
-
-        $task = $this->taskFactory->create(
-            id: $id,
-            crId: $crId,
-            title: $title,
-            roleAssignmentId: $roleAssignmentId,
+        return $this->taskManager->save(
+            task: $this->taskFactory->create(
+                id: $this->taskRepository->nextId(),
+                crId: $request->id,
+                name: $request->name,
+                roleAssignmentId: $request->roleAssignmentId,
+            )
         );
-        $this->taskManager->save($task);
-
-        return $task;
     }
 }

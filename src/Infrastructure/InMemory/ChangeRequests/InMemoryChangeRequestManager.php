@@ -9,13 +9,17 @@ use App\Domain\ChangeRequests\Interfaces\ChangeRequestManagerInterface;
 
 final class InMemoryChangeRequestManager implements ChangeRequestManagerInterface
 {
-    public function __construct(private readonly InMemoryChangeRequestRepository $changeRequestRepository) {}
+    public function __construct() {}
 
     /**
-     * Сохраняет CR в хранилище InMemory через конкретный репозиторий.
+     * Сохраняет CR в APCu с ключом `get_class($changeRequest) . '_' . $changeRequest->id->value`.
      */
-    public function save(ChangeRequest $changeRequest): void
+    public function save(ChangeRequest $changeRequest): ChangeRequest
     {
-        $this->changeRequestRepository->save($changeRequest);
+        $key = $changeRequest::class . '_' . $changeRequest->id->value;
+        $serialized = json_encode($changeRequest, \JSON_THROW_ON_ERROR);
+        apcu_store($key, $serialized);
+
+        return $changeRequest;
     }
 }

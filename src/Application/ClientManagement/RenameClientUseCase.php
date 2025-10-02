@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Application\ClientManagement;
 
 use App\Domain\ClientManagement\ClientId;
-use App\Domain\ClientManagement\ClientName;
 use App\Domain\ClientManagement\Interfaces\ClientManagerInterface;
 use App\Domain\ClientManagement\Interfaces\ClientRepositoryInterface;
 use RuntimeException;
@@ -17,14 +16,18 @@ final class RenameClientUseCase
         private readonly ClientManagerInterface $clientManager,
     ) {}
 
-    public function execute(RenameClientRequest $request): void
+    public function execute(RenameClientInput $request): void
     {
-        $clientId = new ClientId($request->clientId);
-        $client = $this->clientRepository->getById($clientId);
+        $client = $this->clientRepository->getById(
+            id: new ClientId($request->clientId)
+        );
+
         if (null === $client) {
             throw new RuntimeException('Client not found');
         }
-        $newClient = $client->rename(new ClientName($request->name));
-        $this->clientManager->save(client: $newClient);
+
+        $this->clientManager->save(
+            client: $client->rename($request->name)
+        );
     }
 }

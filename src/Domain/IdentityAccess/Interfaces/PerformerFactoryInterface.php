@@ -9,5 +9,5 @@ use App\Domain\IdentityAccess\Performer;
 
 interface PerformerFactoryInterface extends FactoryInterface
 {
-    public function create(string $displayName): Performer;
+    public function create(string $name): Performer;
 }

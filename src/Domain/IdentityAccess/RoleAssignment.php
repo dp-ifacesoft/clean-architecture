@@ -6,15 +6,14 @@ namespace App\Domain\IdentityAccess;
 
 use App\Domain\ChangeRequests\ChangeRequestId;
 use App\Domain\Common\Abstracts\AggregateRoot;
-use App\Domain\Common\ValueObject\Identifier;
 
 /**
  * Назначение роли исполнителю в рамках конкретного CR.
  */
 final readonly class RoleAssignment extends AggregateRoot
 {
-    public function __construct(
-        Identifier $id,
+    private function __construct(
+        RoleAssignmentId $id,
 
         /** @param ChangeRequestId $crId Идентификатор CR. */
         public ChangeRequestId $crId,
@@ -32,17 +31,33 @@ final readonly class RoleAssignment extends AggregateRoot
     }
 
     /**
+     * Создает новое назначение роли.
+     * Принимает простые типы данных и создает Value Objects внутри метода.
+     * Как использовать: $assignment = RoleAssignment::create(id: 'assignment_123', crId: 'cr_456', performerId: 'performer_789', roleId: 'role_123');.
+     */
+    public static function create(string $id, string $crId, string $performerId, string $roleId, bool $active = true): self
+    {
+        return new self(
+            id: new RoleAssignmentId($id),
+            crId: new ChangeRequestId($crId),
+            performerId: new PerformerId($performerId),
+            roleId: new RoleId($roleId),
+            active: $active
+        );
+    }
+
+    /**
      * Деактивирует назначение роли.
      * Возвращает новый экземпляр назначения с флагом неактивности.
      * Как использовать: $newAssignment = $assignment->deactivate();.
      */
     public function deactivate(): self
     {
-        return new self(
-            id: $this->id,
-            crId: $this->crId,
-            performerId: $this->performerId,
-            roleId: $this->roleId,
+        return self::create(
+            id: $this->id->value,
+            crId: $this->crId->value,
+            performerId: $this->performerId->value,
+            roleId: $this->roleId->value,
             active: false
         );
     }
@@ -54,11 +69,11 @@ final readonly class RoleAssignment extends AggregateRoot
      */
     public function activate(): self
     {
-        return new self(
-            id: $this->id,
-            crId: $this->crId,
-            performerId: $this->performerId,
-            roleId: $this->roleId,
+        return self::create(
+            id: $this->id->value,
+            crId: $this->crId->value,
+            performerId: $this->performerId->value,
+            roleId: $this->roleId->value,
             active: true
         );
     }

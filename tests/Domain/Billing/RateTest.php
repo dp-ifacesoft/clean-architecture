@@ -4,12 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Domain\Billing;
 
-use App\Domain\Billing\Currency;
 use App\Domain\Billing\Rate;
-use App\Domain\Billing\RateId;
-use App\Domain\ChangeRequests\ChangeRequestId;
 use App\Domain\Common\ValueObject\DateRange;
-use App\Domain\IdentityAccess\RoleId;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -21,15 +17,12 @@ final class RateTest extends TestCase
 {
     public function testCreateRate(): void
     {
-        $rateId = new RateId('rate_test-id');
-        $roleId = new RoleId('role_test-id');
-        $crId = new ChangeRequestId('cr_test-id');
-        $rate = new Rate(
-            id: $rateId,
-            roleId: $roleId,
-            crId: $crId,
+        $rate = Rate::create(
+            id: 'rate_test-id',
+            roleId: 'role_test-id',
+            crId: 'cr_test-id',
             amountCentsPerHour: 10000,
-            currency: new Currency('usd'),
+            currency: 'usd',
             period: $this->period()
         );
         $this->assertSame('rate_test-id', $rate->id->value);
@@ -44,32 +37,26 @@ final class RateTest extends TestCase
     public function testNegativeAmountThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $rateId = new RateId('rate_test-id');
-        $roleId = new RoleId('role_test-id');
-        $crId = new ChangeRequestId('cr_test-id');
-        $rate = new Rate(
-            id: $rateId,
-            roleId: $roleId,
-            crId: $crId,
+        $rate = Rate::create(
+            id: 'rate_test-id',
+            roleId: 'role_test-id',
+            crId: 'cr_test-id',
             amountCentsPerHour: 10000,
-            currency: new Currency('USD'),
+            currency: 'USD',
             period: $this->period()
         );
-        $rate->changeAmount(0, new Currency('USD'));
+        $rate->changeAmount(0, 'USD');
     }
 
     public function testEmptyCurrencyThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $rateId = new RateId('rate_test-id');
-        $roleId = new RoleId('role_test-id');
-        $crId = new ChangeRequestId('cr_test-id');
-        new Rate(
-            id: $rateId,
-            roleId: $roleId,
-            crId: $crId,
+        Rate::create(
+            id: 'rate_test-id',
+            roleId: 'role_test-id',
+            crId: 'cr_test-id',
             amountCentsPerHour: 100,
-            currency: new Currency('   '),
+            currency: '   ',
             period: $this->period()
         );
     }

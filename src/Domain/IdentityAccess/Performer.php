@@ -5,18 +5,17 @@ declare(strict_types=1);
 namespace App\Domain\IdentityAccess;
 
 use App\Domain\Common\Abstracts\AggregateRoot;
-use App\Domain\Common\ValueObject\Identifier;
 
 /**
  * Сущность Исполнителя.
  */
 final readonly class Performer extends AggregateRoot
 {
-    public function __construct(
-        Identifier $id,
+    private function __construct(
+        PerformerId $id,
 
-        /** @param DisplayName $displayName Отображаемое имя исполнителя. */
-        public DisplayName $displayName,
+        /** @param PerformerName $name Отображаемое имя исполнителя. */
+        public PerformerName $name,
 
         /** @param bool $active Признак активности исполнителя. */
         public bool $active = true
@@ -25,15 +24,29 @@ final readonly class Performer extends AggregateRoot
     }
 
     /**
-     * Переименовывает исполнителя.
-     * Возвращает новый экземпляр исполнителя с измененным именем.
-     * Как использовать: $newPerformer = $performer->rename(new DisplayName('Новое имя'));.
+     * Создает нового исполнителя.
+     * Принимает простые типы данных и создает Value Objects внутри метода.
+     * Как использовать: $performer = Performer::create(id: 'performer_123', name: 'John Doe');.
      */
-    public function rename(DisplayName $displayName): self
+    public static function create(string $id, string $name, bool $active = true): self
     {
         return new self(
-            id: $this->id,
-            displayName: $displayName,
+            id: new PerformerId($id),
+            name: new PerformerName($name),
+            active: $active
+        );
+    }
+
+    /**
+     * Переименовывает исполнителя.
+     * Возвращает новый экземпляр исполнителя с измененным именем.
+     * Как использовать: $newPerformer = $performer->rename('Новое имя');.
+     */
+    public function rename(string $name): self
+    {
+        return self::create(
+            id: $this->id->value,
+            name: $name,
             active: $this->active
         );
     }
@@ -45,9 +58,9 @@ final readonly class Performer extends AggregateRoot
      */
     public function deactivate(): self
     {
-        return new self(
-            id: $this->id,
-            displayName: $this->displayName,
+        return self::create(
+            id: $this->id->value,
+            name: $this->name->value,
             active: false
         );
     }
@@ -59,9 +72,9 @@ final readonly class Performer extends AggregateRoot
      */
     public function activate(): self
     {
-        return new self(
-            id: $this->id,
-            displayName: $this->displayName,
+        return self::create(
+            id: $this->id->value,
+            name: $this->name->value,
             active: true
         );
     }

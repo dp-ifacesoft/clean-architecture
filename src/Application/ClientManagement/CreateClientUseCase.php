@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Application\ClientManagement;
 
-use App\Application\ClientManagement\Interfaces\ClientPresenterInterface;
+use App\Application\ClientManagement\Interfaces\CreateClientPresenterInterface;
 use App\Application\Common\Interfaces\InputInterface;
 use App\Application\Common\Interfaces\OutputInterface;
 use App\Application\Common\Interfaces\QueryUseCaseInterface;
-use App\Domain\ClientManagement\ClientId;
-use App\Domain\ClientManagement\ClientName;
 use App\Domain\ClientManagement\Interfaces\ClientFactoryInterface;
 use App\Domain\ClientManagement\Interfaces\ClientManagerInterface;
-use InvalidArgumentException;
+use App\Domain\ClientManagement\Interfaces\ClientRepositoryInterface;
 
 /**
  * Use-case создания клиента.
@@ -24,9 +22,10 @@ final readonly class CreateClientUseCase implements QueryUseCaseInterface
      * Фабрика, менеджер и презентер клиента.
      */
     public function __construct(
-        private readonly ClientFactoryInterface $clientFactory,
-        private readonly ClientManagerInterface $clientManager,
-        private readonly ClientPresenterInterface $clientPresenter,
+        private ClientRepositoryInterface $clientRepository,
+        private ClientFactoryInterface $clientFactory,
+        private ClientManagerInterface $clientManager,
+        private CreateClientPresenterInterface $createClientPresenter,
     ) {}
 
     /**
@@ -35,15 +34,16 @@ final readonly class CreateClientUseCase implements QueryUseCaseInterface
      */
     public function execute(InputInterface $input): OutputInterface
     {
-        if (!$input instanceof CreateClientRequest) {
-            throw new InvalidArgumentException('Expected CreateClientRequest.');
-        }
+        /** @var CreateClientInput $createClientInput */
+        $createClientInput = $input;
 
-        $clientId = new ClientId(uniqid('client_', true));
-        $clientName = new ClientName($input->name);
-        $client = $this->clientFactory->create(id: $clientId, name: $clientName);
-        $this->clientManager->save(client: $client);
-
-        return $this->clientPresenter->present($client);
+        return $this->createClientPresenter->present(
+            client: $this->clientManager->save(
+                client: $this->clientFactory->create(
+                    id: $this->clientRepository->nextId(),
+                    name: $createClientInput->name
+                )
+            )
+        );
     }
 }

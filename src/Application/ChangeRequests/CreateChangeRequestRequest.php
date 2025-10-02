@@ -7,8 +7,8 @@ namespace App\Application\ChangeRequests;
 final readonly class CreateChangeRequestRequest
 {
     public function __construct(
-        public string $projectId,
-        public string $title,
+        public string $id,
+        public string $name,
         public string $description,
     ) {}
 }

@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace App\Domain\IdentityAccess;
 
 use App\Domain\Common\Abstracts\AggregateRoot;
-use App\Domain\Common\ValueObject\Identifier;
 
 /**
  * Сущность Роли.
  */
 final readonly class Role extends AggregateRoot
 {
-    public function __construct(
-        Identifier $id,
+    private function __construct(
+        RoleId $id,
 
         /** @param RoleName $name Название роли. */
         public RoleName $name,
@@ -25,14 +24,28 @@ final readonly class Role extends AggregateRoot
     }
 
     /**
-     * Переименовывает роль.
-     * Возвращает новый экземпляр роли с измененным названием.
-     * Как использовать: $newRole = $role->rename(new RoleName('Новое название'));.
+     * Создает новую роль.
+     * Принимает простые типы данных и создает Value Objects внутри метода.
+     * Как использовать: $role = Role::create(id: 'role_123', name: 'Developer');.
      */
-    public function rename(RoleName $name): self
+    public static function create(string $id, string $name, bool $active = true): self
     {
         return new self(
-            id: $this->id,
+            id: new RoleId($id),
+            name: new RoleName($name),
+            active: $active
+        );
+    }
+
+    /**
+     * Переименовывает роль.
+     * Возвращает новый экземпляр роли с измененным названием.
+     * Как использовать: $newRole = $role->rename('Новое название');.
+     */
+    public function rename(string $name): self
+    {
+        return self::create(
+            id: $this->id->value,
             name: $name,
             active: $this->active
         );
@@ -45,9 +58,9 @@ final readonly class Role extends AggregateRoot
      */
     public function deactivate(): self
     {
-        return new self(
-            id: $this->id,
-            name: $this->name,
+        return self::create(
+            id: $this->id->value,
+            name: $this->name->value,
             active: false
         );
     }
@@ -59,9 +72,9 @@ final readonly class Role extends AggregateRoot
      */
     public function activate(): self
     {
-        return new self(
-            id: $this->id,
-            name: $this->name,
+        return self::create(
+            id: $this->id->value,
+            name: $this->name->value,
             active: true
         );
     }

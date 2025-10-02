@@ -9,5 +9,5 @@ use App\Domain\Common\Interfaces\ManagerInterface;
 
 interface ChangeRequestManagerInterface extends ManagerInterface
 {
-    public function save(ChangeRequest $changeRequest): void;
+    public function save(ChangeRequest $changeRequest): ChangeRequest;
 }

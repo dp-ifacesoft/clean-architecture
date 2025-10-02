@@ -6,15 +6,14 @@ namespace App\Domain\ProjectManagement;
 
 use App\Domain\ClientManagement\ClientId;
 use App\Domain\Common\Abstracts\AggregateRoot;
-use App\Domain\Common\ValueObject\Identifier;
 
 /**
  * Сущность Проекта клиента.
  */
 final readonly class Project extends AggregateRoot
 {
-    public function __construct(
-        Identifier $id,
+    private function __construct(
+        ProjectId $id,
 
         /** @param ClientId $clientId Идентификатор клиента-владельца проекта. */
         public ClientId $clientId,
@@ -29,15 +28,30 @@ final readonly class Project extends AggregateRoot
     }
 
     /**
-     * Переименовывает проект.
-     * Возвращает новый экземпляр проекта с измененным названием.
-     * Как использовать: $newProject = $project->rename(new ProjectName('Новое имя'));.
+     * Создает новый проект.
+     * Принимает простые типы данных и создает Value Objects внутри метода.
+     * Как использовать: $project = Project::create(id: 'project_123', clientId: 'client_456', name: 'My Project');.
      */
-    public function rename(ProjectName $name): self
+    public static function create(string $id, string $clientId, string $name, bool $active = true): self
     {
         return new self(
-            id: $this->id,
-            clientId: $this->clientId,
+            id: new ProjectId($id),
+            clientId: new ClientId($clientId),
+            name: new ProjectName($name),
+            active: $active
+        );
+    }
+
+    /**
+     * Переименовывает проект.
+     * Возвращает новый экземпляр проекта с измененным названием.
+     * Как использовать: $newProject = $project->rename('Новое имя');.
+     */
+    public function rename(string $name): self
+    {
+        return self::create(
+            id: $this->id->value,
+            clientId: $this->clientId->value,
             name: $name,
             active: $this->active
         );
@@ -50,10 +64,10 @@ final readonly class Project extends AggregateRoot
      */
     public function deactivate(): self
     {
-        return new self(
-            id: $this->id,
-            clientId: $this->clientId,
-            name: $this->name,
+        return self::create(
+            id: $this->id->value,
+            clientId: $this->clientId->value,
+            name: $this->name->value,
             active: false
         );
     }
@@ -65,10 +79,10 @@ final readonly class Project extends AggregateRoot
      */
     public function activate(): self
     {
-        return new self(
-            id: $this->id,
-            clientId: $this->clientId,
-            name: $this->name,
+        return self::create(
+            id: $this->id->value,
+            clientId: $this->clientId->value,
+            name: $this->name->value,
             active: true
         );
     }

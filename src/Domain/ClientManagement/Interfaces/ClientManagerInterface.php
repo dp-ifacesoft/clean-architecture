@@ -9,5 +9,5 @@ use App\Domain\Common\Interfaces\ManagerInterface;
 
 interface ClientManagerInterface extends ManagerInterface
 {
-    public function save(Client $client): void;
+    public function save(Client $client): Client;
 }

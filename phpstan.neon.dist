@@ -12,5 +12,3 @@ parameters:
     excludePaths:
         - vendor
         - var
-    ignoreErrors:
-        - identifier: property.onlyWritten

@@ -7,11 +7,11 @@ namespace App\Presentation\Common;
 final class LayoutView
 {
     /**
-     * @param array{title:string, content:string} $model
+     * @param array{name:string, content:string} $model
      */
     public function render(array $model): string
     {
-        $title = htmlspecialchars($model['title']);
+        $name = htmlspecialchars($model['name']);
         $content = $model['content'];
 
         return <<<HTML
@@ -20,7 +20,7 @@ final class LayoutView
             <head>
               <meta charset="utf-8"/>
               <meta name="viewport" content="width=device-width, initial-scale=1"/>
-              <title>{$title}</title>
+              <title>{$name}</title>
               <style>
                 body{font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, sans-serif; margin: 2rem;}
                 header{margin-bottom: 1rem;}

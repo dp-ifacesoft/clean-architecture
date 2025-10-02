@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\ClientManagement;
 
-use App\Application\ClientManagement\ClientModelView;
-use App\Application\ClientManagement\CreateClientRequest;
+use App\Application\ClientManagement\CreateClientInput;
+use App\Application\ClientManagement\CreateClientModelView;
 use App\Application\ClientManagement\CreateClientUseCase;
 use App\Presentation\ClientManagement\ClientsView;
 use RuntimeException;
@@ -27,8 +27,8 @@ final readonly class CreateClientController
     {
         try {
             $name = (string) $request->request->get('name', '');
-            $clientModelView = $this->createClientUseCase->execute(new CreateClientRequest(name: $name));
-            if (!$clientModelView instanceof ClientModelView) {
+            $clientModelView = $this->createClientUseCase->execute(new CreateClientInput(name: $name));
+            if (!$clientModelView instanceof CreateClientModelView) {
                 throw new RuntimeException('Unexpected model view type returned');
             }
 

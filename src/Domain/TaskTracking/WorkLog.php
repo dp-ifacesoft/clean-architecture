@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\TaskTracking;
 
 use App\Domain\Common\Abstracts\AggregateRoot;
-use App\Domain\Common\ValueObject\Identifier;
 use App\Domain\IdentityAccess\PerformerId;
 use DateTimeImmutable;
 use InvalidArgumentException;
@@ -16,8 +15,8 @@ use InvalidArgumentException;
  */
 final readonly class WorkLog extends AggregateRoot
 {
-    public function __construct(
-        Identifier $id,
+    private function __construct(
+        WorkLogId $id,
 
         /** @param TaskId $taskId Идентификатор задачи. */
         public TaskId $taskId,
@@ -41,6 +40,24 @@ final readonly class WorkLog extends AggregateRoot
     }
 
     /**
+     * Создает новую запись о работе.
+     * Принимает простые типы данных и создает Value Objects внутри метода.
+     * Как использовать: $workLog = WorkLog::create(id: 'worklog_123', taskId: 'task_456', performerId: 'performer_789', date: $date, minutesSpent: 120, description: 'Implemented feature');.
+     */
+    public static function create(string $id, string $taskId, string $performerId, DateTimeImmutable $date, int $minutesSpent, string $description, bool $active = true): self
+    {
+        return new self(
+            id: new WorkLogId($id),
+            taskId: new TaskId($taskId),
+            performerId: new PerformerId($performerId),
+            date: $date,
+            minutesSpent: $minutesSpent,
+            description: new WorkLogDescription($description),
+            active: $active
+        );
+    }
+
+    /**
      * Изменяет количество затраченных минут (должно быть положительным).
      * Возвращает новый экземпляр записи с измененным временем.
      * Как использовать: $newWorkLog = $workLog->changeTime(120);.
@@ -51,13 +68,13 @@ final readonly class WorkLog extends AggregateRoot
             throw new InvalidArgumentException('Minutes must be positive');
         }
 
-        return new self(
-            id: $this->id,
-            taskId: $this->taskId,
-            performerId: $this->performerId,
+        return self::create(
+            id: $this->id->value,
+            taskId: $this->taskId->value,
+            performerId: $this->performerId->value,
             date: $this->date,
             minutesSpent: $minutesSpent,
-            description: $this->description,
+            description: $this->description->value,
             active: $this->active
         );
     }
@@ -65,14 +82,14 @@ final readonly class WorkLog extends AggregateRoot
     /**
      * Обновляет описание выполненной работы.
      * Возвращает новый экземпляр записи с измененным описанием.
-     * Как использовать: $newWorkLog = $workLog->describe(new WorkLogDescription('Новое описание'));.
+     * Как использовать: $newWorkLog = $workLog->describe('Новое описание');.
      */
-    public function describe(WorkLogDescription $description): self
+    public function describe(string $description): self
     {
-        return new self(
-            id: $this->id,
-            taskId: $this->taskId,
-            performerId: $this->performerId,
+        return self::create(
+            id: $this->id->value,
+            taskId: $this->taskId->value,
+            performerId: $this->performerId->value,
             date: $this->date,
             minutesSpent: $this->minutesSpent,
             description: $description,
@@ -87,13 +104,13 @@ final readonly class WorkLog extends AggregateRoot
      */
     public function deactivate(): self
     {
-        return new self(
-            id: $this->id,
-            taskId: $this->taskId,
-            performerId: $this->performerId,
+        return self::create(
+            id: $this->id->value,
+            taskId: $this->taskId->value,
+            performerId: $this->performerId->value,
             date: $this->date,
             minutesSpent: $this->minutesSpent,
-            description: $this->description,
+            description: $this->description->value,
             active: false
         );
     }
@@ -105,13 +122,13 @@ final readonly class WorkLog extends AggregateRoot
      */
     public function activate(): self
     {
-        return new self(
-            id: $this->id,
-            taskId: $this->taskId,
-            performerId: $this->performerId,
+        return self::create(
+            id: $this->id->value,
+            taskId: $this->taskId->value,
+            performerId: $this->performerId->value,
             date: $this->date,
             minutesSpent: $this->minutesSpent,
-            description: $this->description,
+            description: $this->description->value,
             active: true
         );
     }

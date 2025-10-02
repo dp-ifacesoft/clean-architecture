@@ -9,13 +9,17 @@ use App\Domain\ProjectManagement\Project;
 
 final class InMemoryProjectManager implements ProjectManagerInterface
 {
-    public function __construct(private readonly InMemoryProjectRepository $projectRepository) {}
+    public function __construct() {}
 
     /**
-     * Сохраняет проект в хранилище InMemory через конкретный репозиторий.
+     * Сохраняет проект в APCu с ключом `get_class($project) . '_' . $project->id->value`.
      */
-    public function save(Project $project): void
+    public function save(Project $project): Project
     {
-        $this->projectRepository->save($project);
+        $key = $project::class . '_' . $project->id->value;
+        $serialized = json_encode($project, \JSON_THROW_ON_ERROR);
+        apcu_store($key, $serialized);
+
+        return $project;
     }
 }

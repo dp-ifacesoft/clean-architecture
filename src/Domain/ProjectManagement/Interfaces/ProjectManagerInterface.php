@@ -9,5 +9,5 @@ use App\Domain\ProjectManagement\Project;
 
 interface ProjectManagerInterface extends ManagerInterface
 {
-    public function save(Project $project): void;
+    public function save(Project $project): Project;
 }

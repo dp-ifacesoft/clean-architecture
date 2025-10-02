@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\TaskTracking;
+namespace App\Domain\ChangeRequests;
 
 use InvalidArgumentException;
 
 /**
- * Value Object для заголовка задачи.
+ * Value Object для заголовка Change Request.
  * Гарантирует, что заголовок не пустой и обрезает пробелы.
  */
-final readonly class TaskTitle
+final readonly class ChangeRequestName
 {
     public string $value;
 
@@ -18,7 +18,7 @@ final readonly class TaskTitle
     {
         $value = trim($value);
         if ('' === $value) {
-            throw new InvalidArgumentException('Task title cannot be empty');
+            throw new InvalidArgumentException('CR name cannot be empty');
         }
         $this->value = $value;
     }

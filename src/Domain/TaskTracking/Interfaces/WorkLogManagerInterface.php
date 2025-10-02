@@ -9,5 +9,5 @@ use App\Domain\TaskTracking\WorkLog;
 
 interface WorkLogManagerInterface extends ManagerInterface
 {
-    public function save(WorkLog $workLog): void;
+    public function save(WorkLog $workLog): WorkLog;
 }

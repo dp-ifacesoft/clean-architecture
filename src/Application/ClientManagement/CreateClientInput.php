@@ -10,7 +10,7 @@ use App\Application\Common\Interfaces\InputInterface;
  * DTO-запрос для создания клиента.
  * Как использовать: передать экземпляр в use-case; поле name содержит имя клиента.
  */
-final readonly class CreateClientRequest implements InputInterface
+final readonly class CreateClientInput implements InputInterface
 {
     /**
      * Имя клиента для создания.

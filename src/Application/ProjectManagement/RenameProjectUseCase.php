@@ -6,7 +6,6 @@ namespace App\Application\ProjectManagement;
 
 use App\Domain\ProjectManagement\Interfaces\ProjectManagerInterface;
 use App\Domain\ProjectManagement\Interfaces\ProjectRepositoryInterface;
-use App\Domain\ProjectManagement\ProjectName;
 use RuntimeException;
 
 final class RenameProjectUseCase
@@ -19,10 +18,13 @@ final class RenameProjectUseCase
     public function execute(RenameProjectRequest $request): void
     {
         $project = $this->projectRepository->getById($request->projectId);
+
         if (null === $project) {
             throw new RuntimeException('Project not found');
         }
-        $renamedProject = $project->rename(new ProjectName($request->name));
-        $this->projectManager->save($renamedProject);
+
+        $this->projectManager->save(
+            project: $project->rename($request->name)
+        );
     }
 }

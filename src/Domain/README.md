@@ -35,6 +35,7 @@ src/Domain/
 - **Query операции** - через `*RepositoryInterface` (только чтение)
 - **Command операции** - через `*ManagerInterface` (только запись)
 - **Создание сущностей** - через `*FactoryInterface`
+- **Методы менеджера** - возвращают сохраненную сущность
 
 ### Value Objects
 - **Идентификаторы** - все сущности используют Value Objects для идентификаторов
@@ -68,12 +69,12 @@ final readonly class Client extends AggregateRoot
     /**
      * Переименовывает клиента.
      * Возвращает новый экземпляр клиента с измененным именем.
-     * Как использовать: $newClient = $client->rename(new ClientName('Новое имя'));.
+     * Как использовать: $newClient = $client->rename('Новое имя');.
      */
-    public function rename(ClientName $name): self
+    public function rename(string $name): self
     {
-        return new self(
-            id: $this->id,
+        return self::create(
+            id: $this->id->value,
             name: $name,
             active: $this->active
         );
@@ -109,13 +110,13 @@ interface ClientRepositoryInterface extends RepositoryInterface
 // Command операции
 interface ClientManagerInterface extends ManagerInterface
 {
-    public function save(Client $client): void;
+    public function save(Client $client): Client;
 }
 
 // Создание сущностей
 interface ClientFactoryInterface extends FactoryInterface
 {
-    public function create(ClientId $id, string $name): Client;
+    public function create(string $id, string $name): Client;
 }
 ```
 
@@ -126,7 +127,9 @@ interface ClientFactoryInterface extends FactoryInterface
 - **Сущности объявляются как `final`** и могут изменять состояние только через публичные предметные методы; идентификатор `id` всегда `public readonly`
 - **Прямой доступ к свойствам** - без методов-геттеров
 - **Именованные параметры** - в вызовах методов
-- **Конструктор сущности** - Конструктор сущности всегда должен быть приватным. У сущности всегда должен быть публичный статический метод `public static create` (Принимающий на вход преимущественно простые типы данных, а реализации из простых типов создаются Value Objects, которыйиспользуются при инстанциовании сущности - return new self(new ValueObject(...)))
+- **Конструктор сущности** - Конструктор сущности всегда должен быть приватным. У сущности всегда должен быть публичный статический метод `public static create` (Принимающий на вход преимущественно простые типы данных, а реализации из простых типов создаются Value Objects, которые используются при инстанцировании сущности - `return new self(new ValueObject(...))`)
+- **Создание сущностей** - Все сущности всегда должны создаваться только через фабрику
+- **Методы менеджера** - Метод `save` менеджера, как и другие методы менеджера по изменению сущности, должны возвращать саму сущность
 
 ### Валидация
 - **Value Objects** - содержат всю валидацию для своих данных
@@ -169,8 +172,8 @@ interface ClientFactoryInterface extends FactoryInterface
 ### Создание сущности через фабрику
 ```php
 $client = $this->clientFactory->create(
-    id: new ClientId('client_123'),
-    name: new ClientName('Test Client')
+    id: 'client_123',
+    name: 'Test Client'
 );
 ```
 
@@ -184,14 +187,14 @@ if ($client) {
 
 ### Сохранение сущности через менеджер
 ```php
-$this->clientManager->save(client: $client);
+$savedClient = $this->clientManager->save(client: $client);
 ```
 
 ### Бизнес-операции (иммутабельные)
 ```php
-$newClient = $client->rename(new ClientName('New Client Name'));
+$newClient = $client->rename('New Client Name');
 $deactivatedClient = $newClient->deactivate();
-$this->clientManager->save(client: $deactivatedClient);
+$savedClient = $this->clientManager->save(client: $deactivatedClient);
 ```
 
 ## Преимущества подхода

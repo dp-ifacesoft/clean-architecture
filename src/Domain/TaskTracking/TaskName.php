@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\IdentityAccess;
+namespace App\Domain\TaskTracking;
 
 use InvalidArgumentException;
 
 /**
- * Value Object для отображаемого имени исполнителя.
- * Гарантирует, что имя не пустое и обрезает пробелы.
+ * Value Object для заголовка задачи.
+ * Гарантирует, что заголовок не пустой и обрезает пробелы.
  */
-final readonly class DisplayName
+final readonly class TaskName
 {
     public string $value;
 
@@ -18,7 +18,7 @@ final readonly class DisplayName
     {
         $value = trim($value);
         if ('' === $value) {
-            throw new InvalidArgumentException('Display name cannot be empty');
+            throw new InvalidArgumentException('Task name cannot be empty');
         }
         $this->value = $value;
     }

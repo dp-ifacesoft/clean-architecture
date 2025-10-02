@@ -28,7 +28,7 @@ final class DeactivateClientUseCase implements CommandUseCaseInterface
      */
     public function execute(InputInterface $input): void
     {
-        if (!$input instanceof DeactivateClientRequest) {
+        if (!$input instanceof DeactivateClientInput) {
             throw new InvalidArgumentException('Expected DeactivateClientRequest.');
         }
 

@@ -9,5 +9,5 @@ use App\Domain\TaskTracking\Task;
 
 interface TaskManagerInterface extends ManagerInterface
 {
-    public function save(Task $task): void;
+    public function save(Task $task): Task;
 }

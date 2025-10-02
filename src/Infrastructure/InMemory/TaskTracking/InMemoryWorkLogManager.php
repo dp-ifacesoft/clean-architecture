@@ -9,13 +9,17 @@ use App\Domain\TaskTracking\WorkLog;
 
 final class InMemoryWorkLogManager implements WorkLogManagerInterface
 {
-    public function __construct(private readonly InMemoryWorkLogRepository $workLogRepository) {}
+    public function __construct() {}
 
     /**
-     * Сохраняет запись о работе в хранилище InMemory через конкретный репозиторий.
+     * Сохраняет запись о работе в APCu с ключом `get_class($workLog) . '_' . $workLog->id->value`.
      */
-    public function save(WorkLog $workLog): void
+    public function save(WorkLog $workLog): WorkLog
     {
-        $this->workLogRepository->save($workLog);
+        $key = $workLog::class . '_' . $workLog->id->value;
+        $serialized = json_encode($workLog, \JSON_THROW_ON_ERROR);
+        apcu_store($key, $serialized);
+
+        return $workLog;
     }
 }

@@ -10,7 +10,7 @@ use App\Application\Common\Interfaces\OutputInterface;
  * DTO-ответ с данными клиента для презентационного слоя.
  * Как использовать: возвращается из запросных use-case и напрямую передается во View.
  */
-final readonly class ClientModelView implements OutputInterface
+final readonly class CreateClientModelView implements OutputInterface
 {
     /**
      * Идентификатор клиента в строковом формате.

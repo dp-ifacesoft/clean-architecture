@@ -10,7 +10,7 @@ use App\Application\Common\Interfaces\InputInterface;
  * DTO-запрос на переименование клиента.
  * Как использовать: передать идентификатор клиента и новое имя.
  */
-final readonly class RenameClientRequest implements InputInterface
+final readonly class RenameClientInput implements InputInterface
 {
     public function __construct(
         /** Идентификатор клиента. */

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\ClientManagement;
 
-use App\Application\ClientManagement\RenameClientRequest;
+use App\Application\ClientManagement\RenameClientInput;
 use App\Application\ClientManagement\RenameClientUseCase;
 use App\Presentation\ClientManagement\ClientsView;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,7 +27,7 @@ final readonly class RenameClientController
             $id = (string) $request->request->get('id', '');
             $name = (string) $request->request->get('name', '');
 
-            $this->renameClientUseCase->execute(new RenameClientRequest(clientId: $id, name: $name));
+            $this->renameClientUseCase->execute(new RenameClientInput(clientId: $id, name: $name));
 
             $recent = $this->getRecentClients($session);
             $content = $this->clientsView->render([

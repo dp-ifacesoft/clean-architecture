@@ -7,7 +7,7 @@ namespace App\Application\ChangeRequests;
 final readonly class RenameChangeRequestRequest
 {
     public function __construct(
-        public string $changeRequestId,
-        public string $title,
+        public string $id,
+        public string $name,
     ) {}
 }

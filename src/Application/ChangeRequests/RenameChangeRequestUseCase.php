@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Application\ChangeRequests;
 
 use App\Domain\ChangeRequests\ChangeRequestId;
-use App\Domain\ChangeRequests\ChangeRequestTitle;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestManagerInterface;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestRepositoryInterface;
 use RuntimeException;
@@ -19,12 +18,16 @@ final class RenameChangeRequestUseCase
 
     public function execute(RenameChangeRequestRequest $request): void
     {
-        $crId = new ChangeRequestId($request->changeRequestId);
-        $cr = $this->changeRequestRepository->getById($crId);
+        $cr = $this->changeRequestRepository->getById(
+            id: new ChangeRequestId($request->id)
+        );
+
         if (null === $cr) {
             throw new RuntimeException('Change request not found');
         }
-        $newCr = $cr->rename(new ChangeRequestTitle($request->title));
-        $this->changeRequestManager->save(changeRequest: $newCr);
+
+        $this->changeRequestManager->save(
+            changeRequest: $cr->rename($request->name)
+        );
     }
 }

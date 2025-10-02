@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\ClientManagement;
 
-use App\Application\ClientManagement\DeactivateClientRequest;
+use App\Application\ClientManagement\DeactivateClientInput;
 use App\Application\ClientManagement\DeactivateClientUseCase;
 use App\Presentation\ClientManagement\ClientsView;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,7 +26,7 @@ final readonly class DeactivateClientController
         try {
             $id = (string) $request->request->get('id', '');
 
-            $this->deactivateClientUseCase->execute(new DeactivateClientRequest(clientId: $id));
+            $this->deactivateClientUseCase->execute(new DeactivateClientInput(clientId: $id));
 
             $recent = $this->getRecentClients($session);
             $content = $this->clientsView->render([

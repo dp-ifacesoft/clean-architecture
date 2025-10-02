@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\ChangeRequests;
 
 use App\Domain\Common\Abstracts\AggregateRoot;
-use App\Domain\Common\ValueObject\Identifier;
 use App\Domain\ProjectManagement\ProjectId;
 
 /**
@@ -14,14 +13,14 @@ use App\Domain\ProjectManagement\ProjectId;
  */
 final readonly class ChangeRequest extends AggregateRoot
 {
-    public function __construct(
-        Identifier $id,
+    private function __construct(
+        ChangeRequestId $id,
 
         /** @param ProjectId $projectId Идентификатор проекта, к которому относится CR. */
         public ProjectId $projectId,
 
-        /** @param ChangeRequestTitle $title Заголовок CR. */
-        public ChangeRequestTitle $title,
+        /** @param ChangeRequestName $name Заголовок CR. */
+        public ChangeRequestName $name,
 
         /** @param string $description Описание CR. */
         public string $description,
@@ -33,16 +32,32 @@ final readonly class ChangeRequest extends AggregateRoot
     }
 
     /**
+     * Создает новый Change Request.
+     * Принимает простые типы данных и создает Value Objects внутри метода.
+     * Как использовать: $cr = ChangeRequest::create(id: 'cr_123', projectId: 'project_456', name: 'New Feature', description: 'Implement new feature');.
+     */
+    public static function create(string $id, string $projectId, string $name, string $description, bool $active = true): self
+    {
+        return new self(
+            id: new ChangeRequestId($id),
+            projectId: new ProjectId($projectId),
+            name: new ChangeRequestName($name),
+            description: trim($description),
+            active: $active
+        );
+    }
+
+    /**
      * Перезаписывает описание CR.
      * Возвращает новый экземпляр CR с измененным описанием.
      * Как использовать: $newCr = $cr->rewriteDescription('Новое описание');.
      */
     public function rewriteDescription(string $description): self
     {
-        return new self(
-            id: $this->id,
-            projectId: $this->projectId,
-            title: $this->title,
+        return self::create(
+            id: $this->id->value,
+            projectId: $this->projectId->value,
+            name: $this->name->value,
             description: trim($description),
             active: $this->active
         );
@@ -51,14 +66,14 @@ final readonly class ChangeRequest extends AggregateRoot
     /**
      * Переименовывает запрос на изменение.
      * Возвращает новый экземпляр CR с измененным заголовком.
-     * Как использовать: $newCr = $cr->rename(new ChangeRequestTitle('Новый заголовок'));.
+     * Как использовать: $newCr = $cr->rename('Новый заголовок');.
      */
-    public function rename(ChangeRequestTitle $title): self
+    public function rename(string $name): self
     {
-        return new self(
-            id: $this->id,
-            projectId: $this->projectId,
-            title: $title,
+        return self::create(
+            id: $this->id->value,
+            projectId: $this->projectId->value,
+            name: $name,
             description: $this->description,
             active: $this->active
         );
@@ -71,10 +86,10 @@ final readonly class ChangeRequest extends AggregateRoot
      */
     public function deactivate(): self
     {
-        return new self(
-            id: $this->id,
-            projectId: $this->projectId,
-            title: $this->title,
+        return self::create(
+            id: $this->id->value,
+            projectId: $this->projectId->value,
+            name: $this->name->value,
             description: $this->description,
             active: false
         );
@@ -87,10 +102,10 @@ final readonly class ChangeRequest extends AggregateRoot
      */
     public function activate(): self
     {
-        return new self(
-            id: $this->id,
-            projectId: $this->projectId,
-            title: $this->title,
+        return self::create(
+            id: $this->id->value,
+            projectId: $this->projectId->value,
+            name: $this->name->value,
             description: $this->description,
             active: true
         );

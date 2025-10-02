@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\ChangeRequests;
+namespace App\Domain\IdentityAccess;
 
 use InvalidArgumentException;
 
 /**
- * Value Object для заголовка Change Request.
- * Гарантирует, что заголовок не пустой и обрезает пробелы.
+ * Value Object для отображаемого имени исполнителя.
+ * Гарантирует, что имя не пустое и обрезает пробелы.
  */
-final readonly class ChangeRequestTitle
+final readonly class PerformerName
 {
     public string $value;
 
@@ -18,7 +18,7 @@ final readonly class ChangeRequestTitle
     {
         $value = trim($value);
         if ('' === $value) {
-            throw new InvalidArgumentException('Title cannot be empty');
+            throw new InvalidArgumentException('Name cannot be empty');
         }
         $this->value = $value;
     }

@@ -7,7 +7,6 @@ namespace App\Domain\Billing;
 use App\Domain\ChangeRequests\ChangeRequestId;
 use App\Domain\Common\Abstracts\AggregateRoot;
 use App\Domain\Common\ValueObject\DateRange;
-use App\Domain\Common\ValueObject\Identifier;
 use App\Domain\IdentityAccess\RoleId;
 use DateTimeImmutable;
 use InvalidArgumentException;
@@ -17,8 +16,8 @@ use InvalidArgumentException;
  */
 final readonly class Rate extends AggregateRoot
 {
-    public function __construct(
-        Identifier $id,
+    private function __construct(
+        RateId $id,
 
         /** @param RoleId $roleId Роль, для которой действует ставка. */
         public RoleId $roleId,
@@ -42,20 +41,38 @@ final readonly class Rate extends AggregateRoot
     }
 
     /**
+     * Создает новую ставку.
+     * Принимает простые типы данных и создает Value Objects внутри метода.
+     * Как использовать: $rate = Rate::create(id: 'rate_123', roleId: 'role_456', crId: 'cr_789', amountCentsPerHour: 5000, currency: 'USD', period: $dateRange);.
+     */
+    public static function create(string $id, string $roleId, string $crId, int $amountCentsPerHour, string $currency, DateRange $period, bool $active = true): self
+    {
+        return new self(
+            id: new RateId($id),
+            roleId: new RoleId($roleId),
+            crId: new ChangeRequestId($crId),
+            amountCentsPerHour: $amountCentsPerHour,
+            currency: new Currency($currency),
+            period: $period,
+            active: $active
+        );
+    }
+
+    /**
      * Изменяет размер ставки и валюту.
      * Возвращает новый экземпляр ставки с измененными параметрами.
-     * Как использовать: $newRate = $rate->changeAmount(1500, new Currency('USD'));.
+     * Как использовать: $newRate = $rate->changeAmount(1500, 'USD');.
      */
-    public function changeAmount(int $amountCentsPerHour, Currency $currency): self
+    public function changeAmount(int $amountCentsPerHour, string $currency): self
     {
         if ($amountCentsPerHour <= 0) {
             throw new InvalidArgumentException('Rate must be positive');
         }
 
-        return new self(
-            id: $this->id,
-            roleId: $this->roleId,
-            crId: $this->crId,
+        return self::create(
+            id: $this->id->value,
+            roleId: $this->roleId->value,
+            crId: $this->crId->value,
             amountCentsPerHour: $amountCentsPerHour,
             currency: $currency,
             period: $this->period,
@@ -78,12 +95,12 @@ final readonly class Rate extends AggregateRoot
      */
     public function deactivate(): self
     {
-        return new self(
-            id: $this->id,
-            roleId: $this->roleId,
-            crId: $this->crId,
+        return self::create(
+            id: $this->id->value,
+            roleId: $this->roleId->value,
+            crId: $this->crId->value,
             amountCentsPerHour: $this->amountCentsPerHour,
-            currency: $this->currency,
+            currency: $this->currency->value,
             period: $this->period,
             active: false
         );
@@ -96,12 +113,12 @@ final readonly class Rate extends AggregateRoot
      */
     public function activate(): self
     {
-        return new self(
-            id: $this->id,
-            roleId: $this->roleId,
-            crId: $this->crId,
+        return self::create(
+            id: $this->id->value,
+            roleId: $this->roleId->value,
+            crId: $this->crId->value,
             amountCentsPerHour: $this->amountCentsPerHour,
-            currency: $this->currency,
+            currency: $this->currency->value,
             period: $this->period,
             active: true
         );

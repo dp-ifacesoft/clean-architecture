@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\ClientManagement;
 
 use App\Domain\Common\Abstracts\AggregateRoot;
-use App\Domain\Common\ValueObject\Identifier;
 
 /**
  * Сущность Клиента.
@@ -13,7 +12,7 @@ use App\Domain\Common\ValueObject\Identifier;
  */
 final readonly class Client extends AggregateRoot
 {
-    public function __construct(
+    private function __construct(
         // Идентификатор клиента
         ClientId $id,
 
@@ -27,14 +26,28 @@ final readonly class Client extends AggregateRoot
     }
 
     /**
-     * Переименовывает клиента.
-     * Возвращает новый экземпляр клиента с измененным именем.
-     * Как использовать: $newClient = $client->rename(new ClientName('Новое имя'));.
+     * Создает нового клиента.
+     * Принимает простые типы данных и создает Value Objects внутри метода.
+     * Как использовать: $client = Client::create(id: 'client_123', name: 'Acme Inc');.
      */
-    public function rename(ClientName $name): self
+    public static function create(string $id, string $name, bool $active = true): self
     {
         return new self(
-            id: $this->id,
+            id: new ClientId($id),
+            name: new ClientName($name),
+            active: $active
+        );
+    }
+
+    /**
+     * Переименовывает клиента.
+     * Возвращает новый экземпляр клиента с измененным именем.
+     * Как использовать: $newClient = $client->rename('Новое имя');.
+     */
+    public function rename(string $name): self
+    {
+        return self::create(
+            id: $this->id->value,
             name: $name,
             active: $this->active
         );
@@ -47,9 +60,9 @@ final readonly class Client extends AggregateRoot
      */
     public function deactivate(): self
     {
-        return new self(
-            id: $this->id,
-            name: $this->name,
+        return self::create(
+            id: $this->id->value,
+            name: $this->name->value,
             active: false
         );
     }
@@ -61,9 +74,9 @@ final readonly class Client extends AggregateRoot
      */
     public function activate(): self
     {
-        return new self(
-            id: $this->id,
-            name: $this->name,
+        return self::create(
+            id: $this->id->value,
+            name: $this->name->value,
             active: true
         );
     }
