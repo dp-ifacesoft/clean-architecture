@@ -15,7 +15,7 @@ final readonly class Client extends AggregateRoot
 {
     public function __construct(
         // Идентификатор клиента
-        Identifier $id,
+        ClientId $id,
 
         // Имя клиента
         public ClientName $name,
