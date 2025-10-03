@@ -61,14 +61,15 @@ final readonly class CreateClientUseCase implements QueryUseCaseInterface
      */
     public function execute(InputInterface $input): OutputInterface
     {
-        /** @var CreateClientInput $createClientInput */
-        $createClientInput = $input;
+        if (!$input instanceof CreateClientInput) {
+            throw new InvalidArgumentException('Expected CreateClientInput.');
+        }
 
         return $this->createClientPresenter->present(
             client: $this->clientManager->save(
                 client: $this->clientFactory->create(
                     id: $this->clientRepository->nextId(),
-                    name: $createClientInput->name
+                    name: $input->name
                 )
             )
         );
@@ -130,7 +131,7 @@ interface CreateClientUseCaseInterface
      * Создает нового клиента в системе.
      * Как использовать: передать DTO с именем клиента, на выходе получить модель представления.
      */
-    public function execute(CreateClientInput $request): CreateClientModelView;
+    public function execute(CreateClientInput $input): CreateClientModelView;
 }
 ```
 
@@ -164,11 +165,11 @@ interface CreateClientUseCaseInterface
 
 ### Командный Use Case (без возвращаемого значения)
 ```php
-final class DeactivateClientUseCase implements CommandUseCaseInterface
+final readonly class DeactivateClientUseCase implements CommandUseCaseInterface
 {
     public function __construct(
-        private readonly ClientRepositoryInterface $clientRepository,
-        private readonly ClientManagerInterface $clientManager,
+        private ClientRepositoryInterface $clientRepository,
+        private ClientManagerInterface $clientManager,
     ) {}
 
     /**
@@ -177,16 +178,21 @@ final class DeactivateClientUseCase implements CommandUseCaseInterface
     public function execute(InputInterface $input): void
     {
         if (!$input instanceof DeactivateClientInput) {
-            throw new InvalidArgumentException('Expected DeactivateClientRequest.');
+            throw new InvalidArgumentException('Expected DeactivateClientInput.');
         }
 
         $clientId = new ClientId($input->clientId);
-        $client = $this->clientRepository->getById($clientId);
+        $client = $this->clientRepository->getById(
+            id: $clientId
+        );
+
         if (null === $client) {
             throw new RuntimeException('Client not found');
         }
-        $newClient = $client->deactivate();
-        $this->clientManager->save(client: $newClient);
+
+        $this->clientManager->save(
+            client: $client->deactivate()
+        );
     }
 }
 ```
@@ -247,6 +253,140 @@ final readonly class CreateClientPresenter implements CreateClientPresenterInter
 }
 ```
 
+## Тестирование
+
+### Unit тесты для Use Cases
+```php
+final class CreateClientUseCaseTest extends TestCase
+{
+    private CreateClientUseCase $useCase;
+    /** @var ClientRepositoryInterface&\PHPUnit\Framework\MockObject\MockObject */
+    private ClientRepositoryInterface $clientRepository;
+    /** @var ClientFactoryInterface&\PHPUnit\Framework\MockObject\MockObject */
+    private ClientFactoryInterface $clientFactory;
+    /** @var ClientManagerInterface&\PHPUnit\Framework\MockObject\MockObject */
+    private ClientManagerInterface $clientManager;
+    /** @var CreateClientPresenterInterface&\PHPUnit\Framework\MockObject\MockObject */
+    private CreateClientPresenterInterface $presenter;
+
+    protected function setUp(): void
+    {
+        $this->clientRepository = $this->createMock(ClientRepositoryInterface::class);
+        $this->clientFactory = $this->createMock(ClientFactoryInterface::class);
+        $this->clientManager = $this->createMock(ClientManagerInterface::class);
+        $this->presenter = $this->createMock(CreateClientPresenterInterface::class);
+
+        $this->useCase = new CreateClientUseCase(
+            $this->clientRepository,
+            $this->clientFactory,
+            $this->clientManager,
+            $this->presenter
+        );
+    }
+
+    public function testExecuteCreatesClientSuccessfully(): void
+    {
+        $input = new CreateClientInput(name: 'Test Client');
+        $clientIdString = 'client_test-id';
+        $client = Client::create(id: 'client_test-id', name: 'Test Client');
+        $modelView = new CreateClientModelView(
+            id: 'client_test-id',
+            name: 'Test Client',
+            active: true
+        );
+
+        $this->clientRepository
+            ->expects($this->once())
+            ->method('nextId')
+            ->willReturn($clientIdString)
+        ;
+
+        $this->clientFactory
+            ->expects($this->once())
+            ->method('create')
+            ->with('client_test-id', 'Test Client')
+            ->willReturn($client)
+        ;
+
+        $this->clientManager
+            ->expects($this->once())
+            ->method('save')
+            ->with($client)
+            ->willReturn($client)
+        ;
+
+        $this->presenter
+            ->expects($this->once())
+            ->method('present')
+            ->with($client)
+            ->willReturn($modelView)
+        ;
+
+        $result = $this->useCase->execute($input);
+
+        $this->assertSame($modelView, $result);
+        $this->assertInstanceOf(CreateClientModelView::class, $result);
+    }
+
+    public function testExecuteThrowsExceptionForInvalidInput(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Expected CreateClientInput.');
+
+        $invalidInput = new class implements InputInterface {};
+
+        $this->useCase->execute($invalidInput);
+    }
+}
+```
+
+### Тестирование командных Use Cases
+```php
+final class DeactivateClientUseCaseTest extends TestCase
+{
+    private DeactivateClientUseCase $useCase;
+    /** @var ClientRepositoryInterface&\PHPUnit\Framework\MockObject\MockObject */
+    private ClientRepositoryInterface $clientRepository;
+    /** @var ClientManagerInterface&\PHPUnit\Framework\MockObject\MockObject */
+    private ClientManagerInterface $clientManager;
+
+    protected function setUp(): void
+    {
+        $this->clientRepository = $this->createMock(ClientRepositoryInterface::class);
+        $this->clientManager = $this->createMock(ClientManagerInterface::class);
+
+        $this->useCase = new DeactivateClientUseCase(
+            $this->clientRepository,
+            $this->clientManager
+        );
+    }
+
+    public function testExecuteDeactivatesClientSuccessfully(): void
+    {
+        $input = new DeactivateClientInput(clientId: 'client_test-id');
+        $clientId = new ClientId('client_test-id');
+        $client = Client::create(id: 'client_test-id', name: 'Test Client');
+        $deactivatedClient = $client->deactivate();
+
+        $this->clientRepository
+            ->expects($this->once())
+            ->method('getById')
+            ->with($clientId)
+            ->willReturn($client)
+        ;
+
+        $this->clientManager
+            ->expects($this->once())
+            ->method('save')
+            ->with($deactivatedClient)
+            ->willReturn($deactivatedClient)
+        ;
+
+        $this->useCase->execute($input);
+    }
+}
+```
+
 ## Преимущества подхода
 
 1. **Чистота архитектуры** - четкое разделение ответственности между слоями
@@ -255,3 +395,4 @@ final readonly class CreateClientPresenter implements CreateClientPresenterInter
 4. **Поддержка CQRS** - разделение командных и запросных операций
 5. **Гибкость** - независимость от инфраструктуры и фреймворков
 6. **Простота** - прямолинейная структура use cases и DTO
+7. **Современный PHP** - использование readonly классов, строгой типизации и именованных параметров

@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\ProjectManagement;
 
-use App\Application\ProjectManagement\CreateProjectRequest;
+use App\Application\ProjectManagement\CreateProjectInput;
 use App\Application\ProjectManagement\CreateProjectUseCase;
+use App\Application\ProjectManagement\ProjectModelView;
 use App\Presentation\ProjectManagement\ProjectsView;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,7 +27,11 @@ final readonly class CreateProjectController
         try {
             $clientId = (string) $request->request->get('clientId', '');
             $name = (string) $request->request->get('name', '');
-            $projectModelView = $this->createProjectUseCase->execute(new CreateProjectRequest(clientId: $clientId, name: $name));
+
+            /** @var ProjectModelView $projectModelView */
+            $projectModelView = $this->createProjectUseCase->execute(
+                new CreateProjectInput(clientId: $clientId, name: $name)
+            );
 
             $row = [
                 'id' => $projectModelView->id,

@@ -11,6 +11,7 @@ use App\Application\Common\Interfaces\QueryUseCaseInterface;
 use App\Domain\ClientManagement\Interfaces\ClientFactoryInterface;
 use App\Domain\ClientManagement\Interfaces\ClientManagerInterface;
 use App\Domain\ClientManagement\Interfaces\ClientRepositoryInterface;
+use InvalidArgumentException;
 
 /**
  * Use-case создания клиента.
@@ -34,14 +35,15 @@ final readonly class CreateClientUseCase implements QueryUseCaseInterface
      */
     public function execute(InputInterface $input): OutputInterface
     {
-        /** @var CreateClientInput $createClientInput */
-        $createClientInput = $input;
+        if (!$input instanceof CreateClientInput) {
+            throw new InvalidArgumentException('Expected CreateClientInput.');
+        }
 
         return $this->createClientPresenter->present(
             client: $this->clientManager->save(
                 client: $this->clientFactory->create(
                     id: $this->clientRepository->nextId(),
-                    name: $createClientInput->name
+                    name: $input->name
                 )
             )
         );

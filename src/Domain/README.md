@@ -197,6 +197,60 @@ $deactivatedClient = $newClient->deactivate();
 $savedClient = $this->clientManager->save(client: $deactivatedClient);
 ```
 
+## Тестирование
+
+### Unit тесты для сущностей
+```php
+final class ClientTest extends TestCase
+{
+    public function testCreateClient(): void
+    {
+        $client = Client::create(id: 'client_test-id', name: 'Test Client');
+
+        $this->assertSame('client_test-id', $client->id->value);
+        $this->assertSame('Test Client', $client->name->value);
+        $this->assertTrue($client->active);
+    }
+
+    public function testRenameClient(): void
+    {
+        $client = Client::create(id: 'client_test-id', name: 'Old Name');
+        $renamedClient = $client->rename('New Name');
+
+        $this->assertSame('New Name', $renamedClient->name->value);
+        $this->assertSame('client_test-id', $renamedClient->id->value);
+        $this->assertTrue($renamedClient->active);
+    }
+
+    public function testDeactivateClient(): void
+    {
+        $client = Client::create(id: 'client_test-id', name: 'Test Client');
+        $deactivatedClient = $client->deactivate();
+
+        $this->assertFalse($deactivatedClient->active);
+        $this->assertSame('Test Client', $deactivatedClient->name->value);
+    }
+}
+```
+
+### Тестирование Value Objects
+```php
+final class ClientIdTest extends TestCase
+{
+    public function testValidClientId(): void
+    {
+        $clientId = new ClientId('client_test-id');
+        $this->assertSame('client_test-id', $clientId->value);
+    }
+
+    public function testInvalidClientIdThrowsException(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new ClientId('invalid_id');
+    }
+}
+```
+
 ## Преимущества подхода
 1. **Типобезопасность** - использование Value Objects для всех данных
 2. **Иммутабельность** - предсказуемое поведение и отсутствие побочных эффектов
@@ -204,4 +258,5 @@ $savedClient = $this->clientManager->save(client: $deactivatedClient);
 4. **Чистота** - полное разделение команд и запросов (CQRS)
 5. **Тестируемость** - независимость от инфраструктуры
 6. **Поддержка DDD** - богатые доменные модели с инкапсулированной бизнес-логикой
+7. **Современный PHP** - использование readonly классов, строгой типизации и именованных параметров
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\ProjectManagement;
 
-use App\Application\ProjectManagement\RenameProjectRequest;
+use App\Application\ProjectManagement\RenameProjectInput;
 use App\Application\ProjectManagement\RenameProjectUseCase;
 use App\Presentation\ProjectManagement\ProjectsView;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,7 +27,9 @@ final readonly class RenameProjectController
             $id = (string) $request->request->get('id', '');
             $name = (string) $request->request->get('name', '');
 
-            $this->renameProjectUseCase->execute(new RenameProjectRequest(projectId: $id, name: $name));
+            $this->renameProjectUseCase->execute(
+                new RenameProjectInput(projectId: $id, name: $name)
+            );
 
             $recent = $this->getRecentProjects($session);
             $content = $this->projectsView->render([

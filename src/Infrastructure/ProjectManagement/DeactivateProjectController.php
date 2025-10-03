@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\ProjectManagement;
 
-use App\Application\ProjectManagement\DeactivateProjectRequest;
+use App\Application\ProjectManagement\DeactivateProjectInput;
 use App\Application\ProjectManagement\DeactivateProjectUseCase;
 use App\Presentation\ProjectManagement\ProjectsView;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,7 +26,9 @@ final readonly class DeactivateProjectController
         try {
             $id = (string) $request->request->get('id', '');
 
-            $this->deactivateProjectUseCase->execute(new DeactivateProjectRequest(projectId: $id));
+            $this->deactivateProjectUseCase->execute(
+                new DeactivateProjectInput(projectId: $id)
+            );
 
             $recent = $this->getRecentProjects($session);
             $content = $this->projectsView->render([

@@ -4,34 +4,50 @@ declare(strict_types=1);
 
 namespace App\Application\ChangeRequests;
 
-use App\Domain\ChangeRequests\ChangeRequest;
+use App\Application\ChangeRequests\Interfaces\ChangeRequestPresenterInterface;
+use App\Application\Common\Interfaces\InputInterface;
+use App\Application\Common\Interfaces\OutputInterface;
+use App\Application\Common\Interfaces\QueryUseCaseInterface;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestFactoryInterface;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestManagerInterface;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestRepositoryInterface;
+use InvalidArgumentException;
 
-final class CreateChangeRequestUseCase
+/**
+ * Use-case создания запроса на изменения (CR).
+ * Как использовать: вызвать execute() с CreateChangeRequestInput и получить ChangeRequestModelView.
+ */
+final readonly class CreateChangeRequestUseCase implements QueryUseCaseInterface
 {
+    /**
+     * Фабрика, менеджер, репозиторий и презентер запроса на изменения.
+     */
     public function __construct(
-        private readonly ChangeRequestFactoryInterface $changeRequestFactory,
-        private readonly ChangeRequestManagerInterface $changeRequestManager,
-        private readonly ChangeRequestRepositoryInterface $changeRequestRepository,
+        private ChangeRequestFactoryInterface $changeRequestFactory,
+        private ChangeRequestManagerInterface $changeRequestManager,
+        private ChangeRequestRepositoryInterface $changeRequestRepository,
+        private ChangeRequestPresenterInterface $changeRequestPresenter,
     ) {}
 
     /**
-     * Создает CR через фабрику и сохраняет через менеджер.
-     * Использование: передать DTO с id проекта, заголовком и описанием, вернется доменная сущность.
+     * Создает запрос на изменения через фабрику и сохраняет через менеджер.
+     * Использование: передать DTO с идентификатором проекта, названием и описанием, вернется модель представления.
      */
-    public function execute(CreateChangeRequestRequest $request): ChangeRequest
+    public function execute(InputInterface $input): OutputInterface
     {
-        $crId = $this->changeRequestRepository->nextId();
-        $cr = $this->changeRequestFactory->create(
-            id: $crId,
-            projectId: $request->id,
-            name: $request->name,
-            description: $request->description,
-        );
-        $this->changeRequestManager->save(changeRequest: $cr);
+        if (!$input instanceof CreateChangeRequestInput) {
+            throw new InvalidArgumentException('Expected CreateChangeRequestInput.');
+        }
 
-        return $cr;
+        return $this->changeRequestPresenter->present(
+            changeRequest: $this->changeRequestManager->save(
+                changeRequest: $this->changeRequestFactory->create(
+                    id: $this->changeRequestRepository->nextId(),
+                    projectId: $input->projectId,
+                    name: $input->name,
+                    description: $input->description,
+                )
+            )
+        );
     }
 }

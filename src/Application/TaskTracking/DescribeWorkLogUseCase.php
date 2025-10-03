@@ -4,21 +4,28 @@ declare(strict_types=1);
 
 namespace App\Application\TaskTracking;
 
+use App\Application\Common\Interfaces\CommandUseCaseInterface;
+use App\Application\Common\Interfaces\InputInterface;
 use App\Domain\TaskTracking\Interfaces\WorkLogManagerInterface;
 use App\Domain\TaskTracking\Interfaces\WorkLogRepositoryInterface;
+use InvalidArgumentException;
 use RuntimeException;
 
-final class DescribeWorkLogUseCase
+final readonly class DescribeWorkLogUseCase implements CommandUseCaseInterface
 {
     public function __construct(
-        private readonly WorkLogRepositoryInterface $workLogRepository,
-        private readonly WorkLogManagerInterface $workLogManager,
+        private WorkLogRepositoryInterface $workLogRepository,
+        private WorkLogManagerInterface $workLogManager,
     ) {}
 
-    public function execute(DescribeWorkLogRequest $request): void
+    public function execute(InputInterface $input): void
     {
+        if (!$input instanceof DescribeWorkLogInput) {
+            throw new InvalidArgumentException('Expected DescribeWorkLogInput.');
+        }
+
         $workLog = $this->workLogRepository->getById(
-            $request->workLogId
+            $input->workLogId
         );
 
         if (null === $workLog) {
@@ -26,7 +33,7 @@ final class DescribeWorkLogUseCase
         }
 
         $this->workLogManager->save(
-            workLog: $workLog->describe($request->description)
+            workLog: $workLog->describe($input->description)
         );
     }
 }

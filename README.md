@@ -92,10 +92,12 @@ Docker (детали)
 
 Реализованный функционал
 - Полностью реализована чистая архитектура с 4 слоями (Domain, Application, Infrastructure, Presentation)
-- Созданы Use-cases для управления клиентами (создание, переименование, деактивация)
+- Созданы Use-cases для всех доменных контекстов (ClientManagement, ProjectManagement, ChangeRequests, TaskTracking)
+- Полная реализация CQRS с разделением Repository (query) и Manager (command) интерфейсов
 - HTTP контроллеры с Symfony для веб-интерфейса
 - InMemory репозитории для демонстрации
 - Интеграционные тесты для проверки функционала
+- Статический анализ и форматирование кода через PHPStan и PHP-CS-Fixer
 
 Современные возможности PHP 8.4
 - Использование readonly классов для неизменяемых объектов (UseCase классы)

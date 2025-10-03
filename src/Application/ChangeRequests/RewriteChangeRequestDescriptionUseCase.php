@@ -4,26 +4,38 @@ declare(strict_types=1);
 
 namespace App\Application\ChangeRequests;
 
-use App\Domain\ChangeRequests\ChangeRequestId;
+use App\Application\Common\Interfaces\CommandUseCaseInterface;
+use App\Application\Common\Interfaces\InputInterface;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestManagerInterface;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestRepositoryInterface;
+use InvalidArgumentException;
 use RuntimeException;
 
-final class RewriteChangeRequestDescriptionUseCase
+final readonly class RewriteChangeRequestDescriptionUseCase implements CommandUseCaseInterface
 {
     public function __construct(
-        private readonly ChangeRequestRepositoryInterface $changeRequestRepository,
-        private readonly ChangeRequestManagerInterface $changeRequestManager,
+        private ChangeRequestRepositoryInterface $changeRequestRepository,
+        private ChangeRequestManagerInterface $changeRequestManager,
     ) {}
 
-    public function execute(RewriteChangeRequestDescriptionRequest $request): void
+    public function execute(InputInterface $input): void
     {
-        $crId = new ChangeRequestId($request->changeRequestId);
-        $cr = $this->changeRequestRepository->getById($crId);
+        if (!$input instanceof RewriteChangeRequestDescriptionInput) {
+            throw new InvalidArgumentException('Expected RewriteChangeRequestDescriptionInput.');
+        }
+
+        $cr = $this->changeRequestRepository->getById(
+            id: $input->changeRequestId
+        );
+
         if (null === $cr) {
             throw new RuntimeException('Change request not found');
         }
-        $newCr = $cr->rewriteDescription($request->description);
-        $this->changeRequestManager->save(changeRequest: $newCr);
+
+        $this->changeRequestManager->save(
+            changeRequest: $cr->rewriteDescription(
+                description: $input->description
+            )
+        );
     }
 }

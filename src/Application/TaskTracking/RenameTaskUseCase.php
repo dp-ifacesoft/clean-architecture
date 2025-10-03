@@ -4,27 +4,41 @@ declare(strict_types=1);
 
 namespace App\Application\TaskTracking;
 
+use App\Application\Common\Interfaces\CommandUseCaseInterface;
+use App\Application\Common\Interfaces\InputInterface;
 use App\Domain\TaskTracking\Interfaces\TaskManagerInterface;
 use App\Domain\TaskTracking\Interfaces\TaskRepositoryInterface;
+use InvalidArgumentException;
 use RuntimeException;
 
-final class RenameTaskUseCase
+/**
+ * Use-case переименования задачи.
+ * Как использовать: вызвать execute() с RenameTaskInput.
+ */
+final readonly class RenameTaskUseCase implements CommandUseCaseInterface
 {
     public function __construct(
-        private readonly TaskRepositoryInterface $taskRepository,
-        private readonly TaskManagerInterface $taskManager,
+        private TaskRepositoryInterface $taskRepository,
+        private TaskManagerInterface $taskManager,
     ) {}
 
-    public function execute(RenameTaskRequest $request): void
+    /**
+     * Переименовывает задачу, если она существует, и сохраняет изменения.
+     */
+    public function execute(InputInterface $input): void
     {
-        $task = $this->taskRepository->getById($request->id);
+        if (!$input instanceof RenameTaskInput) {
+            throw new InvalidArgumentException('Expected RenameTaskInput.');
+        }
+
+        $task = $this->taskRepository->getById($input->id);
 
         if (null === $task) {
             throw new RuntimeException('Task not found');
         }
 
         $this->taskManager->save(
-            task: $task->rename($request->name)
+            task: $task->rename($input->name)
         );
     }
 }

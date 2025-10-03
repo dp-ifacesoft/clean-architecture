@@ -4,22 +4,36 @@ declare(strict_types=1);
 
 namespace App\Application\ChangeRequests;
 
-use App\Domain\ChangeRequests\ChangeRequestId;
+use App\Application\Common\Interfaces\CommandUseCaseInterface;
+use App\Application\Common\Interfaces\InputInterface;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestManagerInterface;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestRepositoryInterface;
+use InvalidArgumentException;
 use RuntimeException;
 
-final class RenameChangeRequestUseCase
+/**
+ * Use-case переименования запроса на изменения (CR).
+ * Как использовать: вызвать execute() с RenameChangeRequestInput.
+ */
+final readonly class RenameChangeRequestUseCase implements CommandUseCaseInterface
 {
     public function __construct(
-        private readonly ChangeRequestRepositoryInterface $changeRequestRepository,
-        private readonly ChangeRequestManagerInterface $changeRequestManager,
+        private ChangeRequestRepositoryInterface $changeRequestRepository,
+        private ChangeRequestManagerInterface $changeRequestManager,
     ) {}
 
-    public function execute(RenameChangeRequestRequest $request): void
+    /**
+     * Переименовывает запрос на изменения, если он существует, и сохраняет изменения.
+     * Использование: передать DTO с идентификатором CR и новым названием.
+     */
+    public function execute(InputInterface $input): void
     {
+        if (!$input instanceof RenameChangeRequestInput) {
+            throw new InvalidArgumentException('Expected RenameChangeRequestInput.');
+        }
+
         $cr = $this->changeRequestRepository->getById(
-            id: new ChangeRequestId($request->id)
+            id: $input->changeRequestId
         );
 
         if (null === $cr) {
@@ -27,7 +41,9 @@ final class RenameChangeRequestUseCase
         }
 
         $this->changeRequestManager->save(
-            changeRequest: $cr->rename($request->name)
+            changeRequest: $cr->rename(
+                name: $input->name
+            )
         );
     }
 }

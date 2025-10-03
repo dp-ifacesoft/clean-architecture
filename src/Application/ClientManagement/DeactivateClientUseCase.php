@@ -16,11 +16,11 @@ use RuntimeException;
  * Use-case деактивации клиента.
  * Как использовать: вызвать execute() с DeactivateClientRequest.
  */
-final class DeactivateClientUseCase implements CommandUseCaseInterface
+final readonly class DeactivateClientUseCase implements CommandUseCaseInterface
 {
     public function __construct(
-        private readonly ClientRepositoryInterface $clientRepository,
-        private readonly ClientManagerInterface $clientManager,
+        private ClientRepositoryInterface $clientRepository,
+        private ClientManagerInterface $clientManager,
     ) {}
 
     /**
@@ -29,15 +29,20 @@ final class DeactivateClientUseCase implements CommandUseCaseInterface
     public function execute(InputInterface $input): void
     {
         if (!$input instanceof DeactivateClientInput) {
-            throw new InvalidArgumentException('Expected DeactivateClientRequest.');
+            throw new InvalidArgumentException('Expected DeactivateClientInput.');
         }
 
         $clientId = new ClientId($input->clientId);
-        $client = $this->clientRepository->getById($clientId);
+        $client = $this->clientRepository->getById(
+            id: $clientId
+        );
+
         if (null === $client) {
             throw new RuntimeException('Client not found');
         }
-        $newClient = $client->deactivate();
-        $this->clientManager->save(client: $newClient);
+
+        $this->clientManager->save(
+            client: $client->deactivate()
+        );
     }
 }

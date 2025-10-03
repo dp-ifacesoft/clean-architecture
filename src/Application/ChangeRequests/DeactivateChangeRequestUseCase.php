@@ -4,26 +4,43 @@ declare(strict_types=1);
 
 namespace App\Application\ChangeRequests;
 
-use App\Domain\ChangeRequests\ChangeRequestId;
+use App\Application\Common\Interfaces\CommandUseCaseInterface;
+use App\Application\Common\Interfaces\InputInterface;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestManagerInterface;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestRepositoryInterface;
+use InvalidArgumentException;
 use RuntimeException;
 
-final class DeactivateChangeRequestUseCase
+/**
+ * Use-case деактивации запроса на изменение.
+ * Как использовать: вызвать execute() с DeactivateChangeRequestInput.
+ */
+final readonly class DeactivateChangeRequestUseCase implements CommandUseCaseInterface
 {
     public function __construct(
-        private readonly ChangeRequestRepositoryInterface $changeRequestRepository,
-        private readonly ChangeRequestManagerInterface $changeRequestManager,
+        private ChangeRequestRepositoryInterface $changeRequestRepository,
+        private ChangeRequestManagerInterface $changeRequestManager,
     ) {}
 
-    public function execute(DeactivateChangeRequestRequest $request): void
+    /**
+     * Деактивирует запрос на изменение, если он существует, и сохраняет изменения.
+     */
+    public function execute(InputInterface $input): void
     {
-        $crId = new ChangeRequestId($request->changeRequestId);
-        $cr = $this->changeRequestRepository->getById($crId);
+        if (!$input instanceof DeactivateChangeRequestInput) {
+            throw new InvalidArgumentException('Expected DeactivateChangeRequestInput.');
+        }
+
+        $cr = $this->changeRequestRepository->getById(
+            id: $input->changeRequestId
+        );
+
         if (null === $cr) {
             throw new RuntimeException('Change request not found');
         }
-        $newCr = $cr->deactivate();
-        $this->changeRequestManager->save(changeRequest: $newCr);
+
+        $this->changeRequestManager->save(
+            changeRequest: $cr->deactivate()
+        );
     }
 }

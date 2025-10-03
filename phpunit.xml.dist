@@ -30,4 +30,12 @@
         <env name="KERNEL_CLASS" value="App\Kernel"/>
         <!-- ###- symfony/framework-bundle ### -->
     </php>
+
+    <coverage>
+        <report>
+            <text outputFile="php://stdout"
+                  showUncoveredFiles="false"
+                  showOnlySummary="true"/>
+        </report>
+    </coverage>
 </phpunit>
