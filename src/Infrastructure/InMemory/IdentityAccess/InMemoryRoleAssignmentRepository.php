@@ -6,6 +6,7 @@ namespace App\Infrastructure\InMemory\IdentityAccess;
 
 use App\Domain\IdentityAccess\Interfaces\RoleAssignmentRepositoryInterface;
 use App\Domain\IdentityAccess\RoleAssignment;
+use App\Domain\IdentityAccess\RoleAssignmentCollection;
 
 final class InMemoryRoleAssignmentRepository implements RoleAssignmentRepositoryInterface
 {
@@ -25,5 +26,10 @@ final class InMemoryRoleAssignmentRepository implements RoleAssignmentRepository
     public function save(RoleAssignment $roleAssignment): void
     {
         $this->items[$roleAssignment->id->value] = $roleAssignment;
+    }
+
+    public function findAll(): RoleAssignmentCollection
+    {
+        return new RoleAssignmentCollection(array_values($this->items));
     }
 }

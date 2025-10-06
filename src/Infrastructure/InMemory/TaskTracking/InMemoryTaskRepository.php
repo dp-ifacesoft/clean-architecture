@@ -6,6 +6,7 @@ namespace App\Infrastructure\InMemory\TaskTracking;
 
 use App\Domain\TaskTracking\Interfaces\TaskRepositoryInterface;
 use App\Domain\TaskTracking\Task;
+use App\Domain\TaskTracking\TaskCollection;
 
 final class InMemoryTaskRepository implements TaskRepositoryInterface
 {
@@ -25,5 +26,10 @@ final class InMemoryTaskRepository implements TaskRepositoryInterface
     public function save(Task $task): void
     {
         $this->items[$task->id->value] = $task;
+    }
+
+    public function findAll(): TaskCollection
+    {
+        return new TaskCollection(array_values($this->items));
     }
 }

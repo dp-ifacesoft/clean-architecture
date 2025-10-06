@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Application\ProjectManagement;
 
 use App\Application\Common\Interfaces\InputInterface;
-use App\Application\Common\Interfaces\OutputInterface;
 use App\Application\Common\Interfaces\QueryUseCaseInterface;
 use App\Application\ProjectManagement\Interfaces\ProjectPresenterInterface;
 use App\Domain\ProjectManagement\Interfaces\ProjectFactoryInterface;
@@ -30,7 +29,7 @@ final readonly class CreateProjectUseCase implements QueryUseCaseInterface
      * Создает проект через фабрику и сохраняет его через менеджер.
      * Использование: передать DTO с идентификатором клиента и именем проекта, вернется модель представления.
      */
-    public function execute(InputInterface $input): OutputInterface
+    public function execute(InputInterface $input): ProjectModelView
     {
         if (!$input instanceof CreateProjectInput) {
             throw new InvalidArgumentException('Expected CreateProjectInput.');

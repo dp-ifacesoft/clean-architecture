@@ -6,7 +6,6 @@ namespace App\Application\ClientManagement;
 
 use App\Application\Common\Interfaces\CommandUseCaseInterface;
 use App\Application\Common\Interfaces\InputInterface;
-use App\Domain\ClientManagement\ClientId;
 use App\Domain\ClientManagement\Interfaces\ClientManagerInterface;
 use App\Domain\ClientManagement\Interfaces\ClientRepositoryInterface;
 use InvalidArgumentException;
@@ -32,9 +31,8 @@ final readonly class DeactivateClientUseCase implements CommandUseCaseInterface
             throw new InvalidArgumentException('Expected DeactivateClientInput.');
         }
 
-        $clientId = new ClientId($input->clientId);
         $client = $this->clientRepository->getById(
-            id: $clientId
+            id: $input->clientId
         );
 
         if (null === $client) {

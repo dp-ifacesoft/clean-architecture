@@ -6,6 +6,7 @@ namespace App\Infrastructure\InMemory\ProjectManagement;
 
 use App\Domain\ProjectManagement\Interfaces\ProjectRepositoryInterface;
 use App\Domain\ProjectManagement\Project;
+use App\Domain\ProjectManagement\ProjectCollection;
 
 final class InMemoryProjectRepository implements ProjectRepositoryInterface
 {
@@ -25,5 +26,10 @@ final class InMemoryProjectRepository implements ProjectRepositoryInterface
     public function save(Project $project): void
     {
         $this->items[$project->id->value] = $project;
+    }
+
+    public function findAll(): ProjectCollection
+    {
+        return new ProjectCollection(array_values($this->items));
     }
 }

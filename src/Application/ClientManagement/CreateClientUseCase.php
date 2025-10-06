@@ -6,7 +6,6 @@ namespace App\Application\ClientManagement;
 
 use App\Application\ClientManagement\Interfaces\CreateClientPresenterInterface;
 use App\Application\Common\Interfaces\InputInterface;
-use App\Application\Common\Interfaces\OutputInterface;
 use App\Application\Common\Interfaces\QueryUseCaseInterface;
 use App\Domain\ClientManagement\Interfaces\ClientFactoryInterface;
 use App\Domain\ClientManagement\Interfaces\ClientManagerInterface;
@@ -33,7 +32,7 @@ final readonly class CreateClientUseCase implements QueryUseCaseInterface
      * Создает клиента через фабрику и сохраняет через менеджер.
      * Использование: передать DTO с именем клиента, на выходе получить модель представления.
      */
-    public function execute(InputInterface $input): OutputInterface
+    public function execute(InputInterface $input): CreateClientModelView
     {
         if (!$input instanceof CreateClientInput) {
             throw new InvalidArgumentException('Expected CreateClientInput.');

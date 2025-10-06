@@ -6,6 +6,7 @@ namespace App\Infrastructure\InMemory\IdentityAccess;
 
 use App\Domain\IdentityAccess\Interfaces\PerformerRepositoryInterface;
 use App\Domain\IdentityAccess\Performer;
+use App\Domain\IdentityAccess\PerformerCollection;
 
 final class InMemoryPerformerRepository implements PerformerRepositoryInterface
 {
@@ -25,5 +26,10 @@ final class InMemoryPerformerRepository implements PerformerRepositoryInterface
     public function save(Performer $performer): void
     {
         $this->items[$performer->id->value] = $performer;
+    }
+
+    public function findAll(): PerformerCollection
+    {
+        return new PerformerCollection(array_values($this->items));
     }
 }

@@ -57,7 +57,7 @@ cmd_cs_fix() {
 
 cmd_stan() {
   log "phpstan";
-  ./vendor/bin/phpstan analyse -c phpstan.neon.dist;
+  ./vendor/bin/phpstan analyse -c phpstan.neon.dist --error-format=raw;
 }
 
 cmd_deptrac() {

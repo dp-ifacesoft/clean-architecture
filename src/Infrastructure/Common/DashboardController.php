@@ -19,7 +19,7 @@ final readonly class DashboardController
     {
         $content = '<p>Welcome. Use the navigation to manage entities (Clients, Projects). This is a simple server-side HTML demo.</p>';
 
-        $html = $this->layoutView->render([
+        $html = $this->layoutView->render((object) [
             'name' => 'Home',
             'content' => $content,
         ]);

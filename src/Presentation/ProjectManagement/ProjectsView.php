@@ -4,79 +4,149 @@ declare(strict_types=1);
 
 namespace App\Presentation\ProjectManagement;
 
-final class ProjectsView
+use App\Application\ProjectManagement\Interfaces\ProjectsViewInterface;
+use App\Application\ProjectManagement\ListProjectsModelView;
+use App\Application\ProjectManagement\ProjectModelView;
+
+/**
+ * Представление для работы с проектами.
+ * Отображает формы для создания, переименования и деактивации проектов.
+ */
+final readonly class ProjectsView implements ProjectsViewInterface
 {
     /**
-     * @param array{
-     *   created?: array{id:string,clientId:string,name:string,active:bool},
-     *   updated?: string,
-     *   error?: string,
-     *   recent?: list<array{id:string,clientId:string,name:string,active:bool}>
-     * } $model
+     * Рендерит представление проектов.
+     *
+     * @param ListProjectsModelView|object|ProjectModelView $model Модель представления с данными проектов
      */
-    public function render(array $model): string
+    public function render(object $model): string
     {
         $msg = '';
-        if (isset($model['error'])) {
-            $msg = '<p class="err">' . htmlspecialchars($model['error']) . '</p>';
-        } elseif (isset($model['updated'])) {
-            $msg = '<p class="ok">' . htmlspecialchars($model['updated']) . '</p>';
-        } elseif (isset($model['created'])) {
-            $p = $model['created'];
-            $msg = '<p class="ok">Created project #' . htmlspecialchars($p['id']) . ' — ' . htmlspecialchars($p['name']) . '</p>';
+        if (property_exists($model, 'error')) {
+            $msg = '<div class="alert alert-danger">' . htmlspecialchars($model->error) . '</div>';
+        } elseif (property_exists($model, 'success')) {
+            $msg = '<div class="alert alert-success">' . htmlspecialchars($model->success) . '</div>';
+        } elseif (property_exists($model, 'updated')) {
+            $msg = '<div class="alert alert-success">' . htmlspecialchars($model->updated) . '</div>';
+        } elseif ($model instanceof ProjectModelView) {
+            $msg = '<div class="alert alert-success">Created project #' . htmlspecialchars($model->id) . ' — ' . htmlspecialchars($model->name) . '</div>';
         }
 
-        $recentRows = '';
-        foreach ($model['recent'] ?? [] as $p) {
-            $recentRows .= '<tr>'
-                . '<td>' . htmlspecialchars($p['id']) . '</td>'
-                . '<td>' . htmlspecialchars($p['clientId']) . '</td>'
-                . '<td>' . htmlspecialchars($p['name']) . '</td>'
-                . '<td>' . ($p['active'] ? 'yes' : 'no') . '</td>'
-                . '</tr>';
+        $projectsRows = '';
+        if ($model instanceof ListProjectsModelView) {
+            foreach ($model->projects as $project) {
+                $projectsRows .= '<tr>'
+                    . '<td>' . htmlspecialchars($project->id->value) . '</td>'
+                    . '<td>' . htmlspecialchars($project->clientId->value) . '</td>'
+                    . '<td>' . htmlspecialchars($project->name->value) . '</td>'
+                    . '<td>' . ($project->active ? 'Да' : 'Нет') . '</td>'
+                    . '</tr>';
+            }
         }
-        if ('' === $recentRows) {
-            $recentRows = '<tr><td colspan="4"><i>No recent projects yet</i></td></tr>';
+        if ('' === $projectsRows) {
+            $projectsRows = '<tr><td colspan="4"><i>Проектов пока нет</i></td></tr>';
+        }
+
+        $clientsOptions = '';
+        if ($model instanceof ListProjectsModelView) {
+            foreach ($model->clients as $client) {
+                $clientsOptions .= '<option value="' . htmlspecialchars($client->id->value) . '">'
+                    . htmlspecialchars($client->name->value) . '</option>';
+            }
         }
 
         return <<<HTML
-            <section>
-              <h2>Projects</h2>
-              {$msg}
-              <details open>
-                <summary>Create project</summary>
-                <form method="post" action="/projects/create">
-                  <label>Client ID <input type="text" name="clientId" required /></label>
-                  <label>Name <input type="text" name="name" required /></label>
-                  <button type="submit">Create</button>
-                </form>
-              </details>
+            <div class="container">
+                <h1>Проекты</h1>
+                {$msg}
 
-              <details>
-                <summary>Rename project</summary>
-                <form method="post" action="/projects/rename">
-                  <label>Project ID <input type="text" name="id" required /></label>
-                  <label>New name <input type="text" name="name" required /></label>
-                  <button type="submit">Rename</button>
-                </form>
-              </details>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Создать проект</h3>
+                            </div>
+                            <div class="card-body">
+                                <form method="post" action="/projects/create">
+                                    <div class="mb-3">
+                                        <label class="form-label">Клиент</label>
+                                        <select class="form-control" name="clientId" required>
+                                            <option value="">Выберите клиента</option>
+                                            {$clientsOptions}
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Название проекта</label>
+                                        <input type="text" class="form-control" name="name" required />
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Создать</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
 
-              <details>
-                <summary>Deactivate project</summary>
-                <form method="post" action="/projects/deactivate">
-                  <label>Project ID <input type="text" name="id" required /></label>
-                  <button type="submit">Deactivate</button>
-                </form>
-              </details>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Переименовать проект</h3>
+                            </div>
+                            <div class="card-body">
+                                <form method="post" action="/projects/rename">
+                                    <div class="mb-3">
+                                        <label class="form-label">ID проекта</label>
+                                        <input type="text" class="form-control" name="id" required />
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Новое название</label>
+                                        <input type="text" class="form-control" name="name" required />
+                                    </div>
+                                    <button type="submit" class="btn btn-warning">Переименовать</button>
+                                </form>
+                            </div>
+                        </div>
 
-              <h3>Recently touched</h3>
-              <table>
-                <thead><tr><th>ID</th><th>Client ID</th><th>Name</th><th>Active</th></tr></thead>
-                <tbody>
-                  {$recentRows}
-                </tbody>
-              </table>
-            </section>
+                        <div class="card mt-3">
+                            <div class="card-header">
+                                <h3>Деактивировать проект</h3>
+                            </div>
+                            <div class="card-body">
+                                <form method="post" action="/projects/deactivate">
+                                    <div class="mb-3">
+                                        <label class="form-label">ID проекта</label>
+                                        <input type="text" class="form-control" name="id" required />
+                                    </div>
+                                    <button type="submit" class="btn btn-danger">Деактивировать</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Все проекты</h3>
+                            </div>
+                            <div class="card-body">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>ID клиента</th>
+                                            <th>Название</th>
+                                            <th>Активен</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {$projectsRows}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
             HTML;
     }
 }

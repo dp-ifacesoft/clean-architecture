@@ -6,6 +6,7 @@ namespace App\Infrastructure\InMemory\TaskTracking;
 
 use App\Domain\TaskTracking\Interfaces\WorkLogRepositoryInterface;
 use App\Domain\TaskTracking\WorkLog;
+use App\Domain\TaskTracking\WorkLogCollection;
 
 final class InMemoryWorkLogRepository implements WorkLogRepositoryInterface
 {
@@ -25,5 +26,10 @@ final class InMemoryWorkLogRepository implements WorkLogRepositoryInterface
     public function save(WorkLog $workLog): void
     {
         $this->items[$workLog->id->value] = $workLog;
+    }
+
+    public function findAll(): WorkLogCollection
+    {
+        return new WorkLogCollection(array_values($this->items));
     }
 }

@@ -104,7 +104,7 @@ final readonly class ClientId extends Identifier
 // Query операции
 interface ClientRepositoryInterface extends RepositoryInterface
 {
-    public function getById(ClientId $id): ?Client;
+    public function getById(string $id): ?Client;
 }
 
 // Command операции

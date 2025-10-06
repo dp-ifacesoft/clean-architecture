@@ -6,6 +6,7 @@ namespace App\Infrastructure\InMemory\Billing;
 
 use App\Domain\Billing\Interfaces\RateRepositoryInterface;
 use App\Domain\Billing\Rate;
+use App\Domain\Billing\RateCollection;
 
 final class InMemoryRateRepository implements RateRepositoryInterface
 {
@@ -25,5 +26,10 @@ final class InMemoryRateRepository implements RateRepositoryInterface
     public function save(Rate $rate): void
     {
         $this->items[$rate->id->value] = $rate;
+    }
+
+    public function findAll(): RateCollection
+    {
+        return new RateCollection(array_values($this->items));
     }
 }

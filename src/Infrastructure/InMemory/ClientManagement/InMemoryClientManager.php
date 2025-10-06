@@ -6,19 +6,23 @@ namespace App\Infrastructure\InMemory\ClientManagement;
 
 use App\Domain\ClientManagement\Client;
 use App\Domain\ClientManagement\Interfaces\ClientManagerInterface;
+use App\Infrastructure\Common\Abstracts\ApcuRepository;
 
-final class InMemoryClientManager implements ClientManagerInterface
+/**
+ * Менеджер клиентов с APCu хранилищем.
+ * Сохраняет клиента в APCu с ключом `get_class($client) . '_' . $client->id->value`.
+ */
+final readonly class InMemoryClientManager extends ApcuRepository implements ClientManagerInterface
 {
-    public function __construct() {}
-
     /**
-     * Сохраняет клиента в APCu с ключом `get_class($client) . '_' . $client->id->value`.
+     * Сохраняет клиента в APCu хранилище.
+     * Ключ формируется как `get_class($client) . '_' . $client->id->value`.
+     * Как использовать: передать клиента для сохранения, на выходе получить сохраненного клиента.
      */
     public function save(Client $client): Client
     {
         $key = $client::class . '_' . $client->id->value;
-        $serialized = json_encode($client, \JSON_THROW_ON_ERROR);
-        apcu_store($key, $serialized);
+        $this->set($key, $client);
 
         return $client;
     }

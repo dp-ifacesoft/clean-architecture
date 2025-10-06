@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Application\ClientManagement;
 
-use App\Domain\ClientManagement\ClientId;
 use App\Domain\ClientManagement\Interfaces\ClientManagerInterface;
 use App\Domain\ClientManagement\Interfaces\ClientRepositoryInterface;
 use RuntimeException;
@@ -19,7 +18,7 @@ final class RenameClientUseCase
     public function execute(RenameClientInput $request): void
     {
         $client = $this->clientRepository->getById(
-            id: new ClientId($request->clientId)
+            id: $request->clientId
         );
 
         if (null === $client) {

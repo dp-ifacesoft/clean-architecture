@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\InMemory\ChangeRequests;
 
 use App\Domain\ChangeRequests\ChangeRequest;
+use App\Domain\ChangeRequests\ChangeRequestCollection;
 use App\Domain\ChangeRequests\Interfaces\ChangeRequestRepositoryInterface;
 
 final class InMemoryChangeRequestRepository implements ChangeRequestRepositoryInterface
@@ -25,5 +26,10 @@ final class InMemoryChangeRequestRepository implements ChangeRequestRepositoryIn
     public function save(ChangeRequest $changeRequest): void
     {
         $this->items[$changeRequest->id->value] = $changeRequest;
+    }
+
+    public function findAll(): ChangeRequestCollection
+    {
+        return new ChangeRequestCollection(array_values($this->items));
     }
 }

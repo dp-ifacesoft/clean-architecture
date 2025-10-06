@@ -4,77 +4,132 @@ declare(strict_types=1);
 
 namespace App\Presentation\ClientManagement;
 
-final class ClientsView
+use App\Application\ClientManagement\CreateClientModelView;
+use App\Application\ClientManagement\Interfaces\ClientsViewInterface;
+use App\Application\ClientManagement\ListClientsModelView;
+
+/**
+ * Представление для работы с клиентами.
+ * Отображает формы для создания, переименования и деактивации клиентов.
+ */
+final readonly class ClientsView implements ClientsViewInterface
 {
     /**
-     * @param array{
-     *   created?: array{id:string,name:string,active:bool},
-     *   updated?: string,
-     *   error?: string,
-     *   recent?: list<array{id:string,name:string,active:bool}>
-     * } $model
+     * Рендерит представление клиентов.
+     *
+     * @param CreateClientModelView|ListClientsModelView|object $model Модель представления с данными клиентов
      */
-    public function render(array $model): string
+    public function render(object $model): string
     {
         $msg = '';
-        if (isset($model['error'])) {
-            $msg = '<p class="err">' . htmlspecialchars($model['error']) . '</p>';
-        } elseif (isset($model['updated'])) {
-            $msg = '<p class="ok">' . htmlspecialchars($model['updated']) . '</p>';
-        } elseif (isset($model['created'])) {
-            $c = $model['created'];
-            $msg = '<p class="ok">Created client #' . htmlspecialchars($c['id']) . ' — ' . htmlspecialchars($c['name']) . '</p>';
+        if (property_exists($model, 'error')) {
+            $msg = '<div class="alert alert-danger">' . htmlspecialchars($model->error) . '</div>';
+        } elseif (property_exists($model, 'success')) {
+            $msg = '<div class="alert alert-success">' . htmlspecialchars($model->success) . '</div>';
+        } elseif (property_exists($model, 'updated')) {
+            $msg = '<div class="alert alert-success">' . htmlspecialchars($model->updated) . '</div>';
+        } elseif ($model instanceof CreateClientModelView) {
+            $msg = '<div class="alert alert-success">Created client #' . htmlspecialchars($model->id) . ' — ' . htmlspecialchars($model->name) . '</div>';
         }
 
-        $recentRows = '';
-        foreach ($model['recent'] ?? [] as $c) {
-            $recentRows .= '<tr>'
-                . '<td>' . htmlspecialchars($c['id']) . '</td>'
-                . '<td>' . htmlspecialchars($c['name']) . '</td>'
-                . '<td>' . ($c['active'] ? 'yes' : 'no') . '</td>'
-                . '</tr>';
+        $clientsRows = '';
+        if ($model instanceof ListClientsModelView) {
+            foreach ($model->clients as $client) {
+                $clientsRows .= '<tr>'
+                    . '<td>' . htmlspecialchars($client->id->value) . '</td>'
+                    . '<td>' . htmlspecialchars($client->name->value) . '</td>'
+                    . '<td>' . ($client->active ? 'Да' : 'Нет') . '</td>'
+                    . '</tr>';
+            }
         }
-        if ('' === $recentRows) {
-            $recentRows = '<tr><td colspan="3"><i>No recent clients yet</i></td></tr>';
+        if ('' === $clientsRows) {
+            $clientsRows = '<tr><td colspan="3"><i>Клиентов пока нет</i></td></tr>';
         }
 
         return <<<HTML
-            <section>
-              <h2>Clients</h2>
-              {$msg}
-              <details open>
-                <summary>Create client</summary>
-                <form method="post" action="/clients/create">
-                  <label>Name <input type="text" name="name" required /></label>
-                  <button type="submit">Create</button>
-                </form>
-              </details>
+            <div class="container">
+                <h1>Клиенты</h1>
+                {$msg}
 
-              <details>
-                <summary>Rename client</summary>
-                <form method="post" action="/clients/rename">
-                  <label>Client ID <input type="text" name="id" required /></label>
-                  <label>New name <input type="text" name="name" required /></label>
-                  <button type="submit">Rename</button>
-                </form>
-              </details>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Создать клиента</h3>
+                            </div>
+                            <div class="card-body">
+                                <form method="post" action="/clients/create">
+                                    <div class="mb-3">
+                                        <label class="form-label">Имя клиента</label>
+                                        <input type="text" class="form-control" name="name" required />
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Создать</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
 
-              <details>
-                <summary>Deactivate client</summary>
-                <form method="post" action="/clients/deactivate">
-                  <label>Client ID <input type="text" name="id" required /></label>
-                  <button type="submit">Deactivate</button>
-                </form>
-              </details>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Переименовать клиента</h3>
+                            </div>
+                            <div class="card-body">
+                                <form method="post" action="/clients/rename">
+                                    <div class="mb-3">
+                                        <label class="form-label">ID клиента</label>
+                                        <input type="text" class="form-control" name="id" required />
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Новое имя</label>
+                                        <input type="text" class="form-control" name="name" required />
+                                    </div>
+                                    <button type="submit" class="btn btn-warning">Переименовать</button>
+                                </form>
+                            </div>
+                        </div>
 
-              <h3>Recently touched</h3>
-              <table>
-                <thead><tr><th>ID</th><th>Name</th><th>Active</th></tr></thead>
-                <tbody>
-                  {$recentRows}
-                </tbody>
-              </table>
-            </section>
+                        <div class="card mt-3">
+                            <div class="card-header">
+                                <h3>Деактивировать клиента</h3>
+                            </div>
+                            <div class="card-body">
+                                <form method="post" action="/clients/deactivate">
+                                    <div class="mb-3">
+                                        <label class="form-label">ID клиента</label>
+                                        <input type="text" class="form-control" name="id" required />
+                                    </div>
+                                    <button type="submit" class="btn btn-danger">Деактивировать</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Все клиенты</h3>
+                            </div>
+                            <div class="card-body">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Имя</th>
+                                            <th>Активен</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {$clientsRows}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
             HTML;
     }
 }
